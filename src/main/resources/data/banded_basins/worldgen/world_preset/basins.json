@@ -9,7 +9,7 @@
           "type": "minecraft:multi_noise",
           "biomes": [
             {
-              "biome": "minecraft:deep_lukewarm_ocean",
+              "biome": "banded_basins:basin_deep",
               "parameters": {
                 "temperature": [
                   -2.0,
@@ -39,7 +39,7 @@
               }
             },
             {
-              "biome": "minecraft:lukewarm_ocean",
+              "biome": "banded_basins:basin_shallows",
               "parameters": {
                 "temperature": [
                   -2.0,
@@ -69,7 +69,7 @@
               }
             },
             {
-              "biome": "minecraft:river",
+              "biome": "banded_basins:basin_river",
               "parameters": {
                 "temperature": [
                   -2.0,
@@ -219,6 +219,66 @@
               }
             },
             {
+              "biome": "banded_basins:umber_fen",
+              "parameters": {
+                "temperature": [
+                  0.28,
+                  2.0
+                ],
+                "humidity": [
+                  -2.0,
+                  0.12
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:tan_basin",
+              "parameters": {
+                "temperature": [
+                  -0.1,
+                  0.28
+                ],
+                "humidity": [
+                  -2.0,
+                  0.12
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
               "biome": "banded_basins:tan_basin",
               "parameters": {
                 "temperature": [
@@ -226,7 +286,7 @@
                   2.0
                 ],
                 "humidity": [
-                  -2.0,
+                  0.12,
                   0.16
                 ],
                 "continentalness": [
@@ -369,6 +429,66 @@
               }
             },
             {
+              "biome": "banded_basins:umber_fen",
+              "parameters": {
+                "temperature": [
+                  0.28,
+                  2.0
+                ],
+                "humidity": [
+                  -2.0,
+                  0.12
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:tan_basin",
+              "parameters": {
+                "temperature": [
+                  -0.1,
+                  0.28
+                ],
+                "humidity": [
+                  -2.0,
+                  0.12
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
               "biome": "banded_basins:tan_basin",
               "parameters": {
                 "temperature": [
@@ -376,7 +496,7 @@
                   2.0
                 ],
                 "humidity": [
-                  -2.0,
+                  0.12,
                   0.16
                 ],
                 "continentalness": [

@@ -31,6 +31,7 @@ NOISES = {
     "river": (-9, [1.0, 0.8, 0.5, 0.2]),         # rivers run where this crosses zero
     "ground": (-7, [1.0, 0.8, 0.3]),             # gentle swells; rounding turns them into one-block ledges
     "crumble": (-5, [1.0, 0.7]),                 # rough faces, highlands only
+    "channel": (-6, [1.0, 0.5]),                 # shallow channels wind through the fen where this crosses zero
     "patch": (-6, [1.0, 0.6, 0.2]),              # colour patches
 }
 
@@ -42,12 +43,13 @@ RIVER = 0.045
 CREAM = -0.10
 STEPPE = -0.24  # sage steppe lies between this and CREAM, so it always sits between dunes and basin
 EMBER = 0.16
+FEN = 0.28      # the wet heart of the tan side; raise it to make the fen rarer
+FEN_EDGE = 0.04 # the fen stops this far short of the ember flats
 
 
 def f(kind, **kw): return {"type": f"minecraft:{kind}", **kw}
 def add(a, b): return f("add", argument1=a, argument2=b)
 def mul(a, b): return f("mul", argument1=a, argument2=b)
-def lo(a, b): return f("min", argument1=a, argument2=b)
 def flat(a): return f("flat_cache", argument=f("cache_2d", argument=a))
 def noise(name, xz=1.0, y=0.0): return f("noise", noise=f"{ID}:{name}", xz_scale=xz, y_scale=y)
 def ref(name): return f"{ID}:{name}"
@@ -66,7 +68,12 @@ def density():
         mul(spline(ref("uplift"), (CLIFF, 0.0), (CLIFF + 0.018, 28.0), (0.32, 34.0), (0.34, 56.0), (0.50, 62.0), (0.525, 80.0), (0.75, 100.0)),
             spline(ref("river_distance"), (0.05, 0.0), (0.12, 1.0))),
         spline(ref("land"), (COAST + 0.03, 0.0), (COAST + 0.10, 1.0)))))
-    height = add(add(add(69.0, mul(4.0, noise("ground"))),
+    # 1 inside the fen, 0 outside, with a slope between. There the ground sinks to just above the water and channels cut it.
+    data("worldgen/density_function", "fen", flat(mul(spline(ref("zone_warm"), (FEN - 0.05, 0.0), (FEN, 1.0)),
+                                                      spline(ref("zone_ember"), (EMBER - FEN_EDGE, 1.0), (EMBER, 0.0)))))
+    low = add(add(63.9, mul(1.5, noise("ground"))), spline(f("abs", argument=noise("channel")), (0.0, -3.4), (0.05, -2.6), (0.12, 0.0)))
+    dry = add(69.0, mul(4.0, noise("ground")))
+    height = add(add(add(dry, mul(ref("fen"), add(low, mul(-1.0, dry)))),
                      spline(ref("river_distance"), (0.0, -14.0), (0.025, -11.0), (0.055, 0.0))),
                  add(spline(ref("land"), (-0.9, -38.0), (OCEAN - 0.08, -24.0), (COAST, 0.0)), ref("highland")))
     data("worldgen/density_function", "height", flat(height))
@@ -77,22 +84,16 @@ def router():
     above = mul(0.125, add(ref("height"), mul(-1.0, y)))
     rough = mul(spline(ref("highland"), (0.0, 0.0), (25.0, 0.9)), noise("crumble", 1.0, 0.6))
     solid = add(above, rough)
-    # Caves start well below the surface so the flats stay unbroken.
-    caves = lo(add("minecraft:overworld/caves/spaghetti_2d", "minecraft:overworld/caves/spaghetti_roughness_function"),
-               add(0.32, f("noise", noise="minecraft:cave_cheese", xz_scale=1.0, y_scale=0.667)))
-    body = f("range_choice", input=above, min_inclusive=-1000000.0, max_exclusive=3.0, when_in_range=solid, when_out_of_range=caves)
+    # No caves on purpose: the ground is solid, for digging with machines. Rewards sit on the surface instead.
     zero = 0.0
     return {
-        "barrier": f("noise", noise="minecraft:aquifer_barrier", xz_scale=1.0, y_scale=0.5),
-        "fluid_level_floodedness": f("noise", noise="minecraft:aquifer_fluid_level_floodedness", xz_scale=1.0, y_scale=0.67),
-        "fluid_level_spread": f("noise", noise="minecraft:aquifer_fluid_level_spread", xz_scale=1.0, y_scale=0.7142857142857143),
-        "lava": f("noise", noise="minecraft:aquifer_lava", xz_scale=1.0, y_scale=1.0),
+        "barrier": zero, "fluid_level_floodedness": zero, "fluid_level_spread": zero, "lava": zero,
         "temperature": ref("zone_warm"), "vegetation": ref("zone_ember"), "continents": ref("land"),
         "erosion": ref("uplift"), "ridges": ref("river"),
         "depth": mul(0.0625, above),
         # Where the ground roughly is: surface rules and the water table use it.
         "preliminary_surface_level": f("find_top_surface", density=add(-0.390625, above), cell_height=8, lower_bound=-64, upper_bound=320.0),
-        "final_density": f("squeeze", argument=f("interpolated", argument=body)),
+        "final_density": f("squeeze", argument=f("interpolated", argument=solid)),
         "vein_toggle": zero, "vein_ridged": zero, "vein_gap": zero,
     }
 
@@ -109,7 +110,9 @@ def floor(offset=0, deep=False): return f("stone_depth", offset=offset, add_surf
 def above_y(y): return f("y_above", anchor={"absolute": y}, surface_depth_multiplier=0, add_stone_depth=False)
 def patch(a, b): return f("noise_threshold", noise=f"{ID}:patch", min_threshold=a, max_threshold=b)
 DRY = f("water", offset=0, surface_depth_multiplier=0, add_stone_depth=False)
-OURS = ("tan_basin", "ember_flats", "cream_dunes", "sage_steppe", "banded_highlands")
+OURS = ("tan_basin", "ember_flats", "cream_dunes", "sage_steppe", "banded_highlands", "umber_fen")
+# Our own water biomes: the vanilla ones bring caves, canyons and dungeons with them.
+RIVERS, SHALLOWS, DEEP = WATER = ("basin_river", "basin_shallows", "basin_deep")
 
 
 def surface():
@@ -126,13 +129,19 @@ def surface():
             when(patch(-9.0, -0.45), block("brown_terracotta")),
             when(patch(-0.05, 0.4), block("terracotta")),
             f("bandlands"))),
-        when(biome("minecraft:river"), seq(when(patch(0.3, 9.0), block("granite")), when(patch(-0.1, 0.3), block("gravel")),
+        when(biome("umber_fen"), seq(
+            when(patch(0.5, 9.0), block("podzol", snowy="false")), when(patch(0.34, 0.5), block("coarse_dirt")),
+            when(patch(-0.12, 0.0), block("mud")), when(patch(-9.0, -0.55), block("packed_mud")),
+            block("grass_block", snowy="false"))),
+        when(biome(RIVERS), seq(when(patch(0.3, 9.0), block("granite")), when(patch(-0.1, 0.3), block("gravel")),
                                            when(patch(-0.35, -0.1), block("coarse_dirt")), block("granite"))),
         block("sand"))
-    wet = seq(when(biome("minecraft:river"), seq(when(patch(0.3, 9.0), block("clay")), block("gravel"))), block("sand"))
+    wet = seq(when(biome("umber_fen"), seq(when(patch(0.3, 9.0), block("muddy_mangrove_roots", axis="y")),
+                                           when(patch(-9.0, -0.4), block("clay")), block("mud"))),
+              when(biome(RIVERS), seq(when(patch(0.3, 9.0), block("clay")), block("gravel"))), block("sand"))
     under = seq(
         when(biome("tan_basin"), block("packed_mud")),
-        when(biome("sage_steppe"), block("dirt")),
+        when(biome("sage_steppe", "umber_fen"), block("dirt")),
         when(biome("ember_flats"), block("red_sandstone")),
         when(biome("banded_highlands"), f("bandlands")),
         block("sandstone"))
@@ -142,7 +151,7 @@ def surface():
             when(floor(), seq(when(DRY, top), wet)),
             when(floor(1, True), under))),
         # Striped rock runs far down, so every cliff, gorge and cut shows it.
-        when(above_y(24), when(biome(*OURS, "minecraft:river"), f("bandlands"))),
+        when(above_y(24), when(biome(*OURS, RIVERS), f("bandlands"))),
         when(f("vertical_gradient", random_name="minecraft:deepslate", true_at_and_below={"absolute": 0}, false_at_and_above={"absolute": 8}), block("deepslate", axis="y")))
 
 
@@ -150,30 +159,33 @@ def surface():
 ORES = [f"minecraft:{n}" for n in """ore_dirt ore_gravel ore_granite_upper ore_granite_lower ore_diorite_upper ore_diorite_lower
 ore_andesite_upper ore_andesite_lower ore_tuff ore_coal_upper ore_coal_lower ore_iron_upper ore_iron_middle ore_iron_small ore_gold
 ore_gold_lower ore_redstone ore_redstone_lower ore_diamond ore_diamond_medium ore_diamond_large ore_diamond_buried ore_lapis
-ore_lapis_buried ore_copper underwater_magma""".split()]
+ore_lapis_buried ore_copper""".split()]
 
 
 def colour(rgb): return f"#{rgb:06x}"
 
 
-def make_biome(name, temperature, sky, grass, rocks, plants, animals, ores_extra=()):
+def named(n): return n if ":" in n else f"{ID}:{n}"
+
+
+def make_biome(name, temperature, sky, grass, rocks, plants, animals, ores_extra=(), drowned=0, swimmers=(), fish=(), rain=False, water=0x3E8FC2):
     def spawn(kind, weight, lo_, hi): return {"type": f"minecraft:{kind}", "weight": weight, "minCount": lo_, "maxCount": hi}
     data("worldgen/biome", name, {
-        "has_precipitation": False, "temperature": temperature, "downfall": 0.0,
+        "has_precipitation": rain, "temperature": temperature, "downfall": 0.8 if rain else 0.0,
         "attributes": {
             "minecraft:visual/fog_color": colour(0xD9C7A8), "minecraft:visual/sky_color": colour(sky),
             "minecraft:visual/water_fog_color": colour(0x0A2A3D), "minecraft:gameplay/snow_golem_melts": True},
-        "effects": {"water_color": colour(0x3E8FC2), "grass_color": colour(grass), "foliage_color": colour(0x6F7F35)},
+        "effects": {"water_color": colour(water), "grass_color": colour(grass), "foliage_color": colour(0x6F7F35)},
         "carvers": [],
-        "features": [[], [], [f"{ID}:{r}" for r in rocks], ["minecraft:monster_room", "minecraft:monster_room_deep"], [], [],
-                     ORES + list(ores_extra), [], [], ["minecraft:glow_lichen"] + [f"{ID}:{p}" for p in plants], []],
+        "features": [[], [], [named(r) for r in rocks], [], [], [],
+                     ORES + list(ores_extra), [], [], [named(p) for p in plants], []],
         "spawn_costs": {},
         "spawners": {
             "monster": [spawn("spider", 100, 4, 4), spawn("zombie", 40, 4, 4), spawn("husk", 60, 4, 4), spawn("skeleton", 100, 4, 4),
-                        spawn("creeper", 100, 4, 4), spawn("slime", 100, 4, 4), spawn("enderman", 10, 1, 4), spawn("witch", 5, 1, 1)],
+                        spawn("creeper", 100, 4, 4), spawn("slime", 100, 4, 4), spawn("enderman", 10, 1, 4), spawn("witch", 5, 1, 1)] + ([spawn("drowned", drowned, 1, 1)] if drowned else []),
             "creature": [spawn(*a) for a in animals],
-            "ambient": [spawn("bat", 10, 8, 8)], "axolotls": [], "underground_water_creature": [spawn("glow_squid", 10, 4, 6)],
-            "water_creature": [], "water_ambient": [], "misc": []}})
+            "ambient": [], "axolotls": [], "underground_water_creature": [],
+            "water_creature": [spawn(*a) for a in swimmers], "water_ambient": [spawn(*a) for a in fish], "misc": []}})
 
 
 def biomes():
@@ -188,6 +200,19 @@ def biomes():
                [("rabbit", 8, 2, 3), ("sheep", 6, 2, 4), ("horse", 3, 2, 5)])
     make_biome("banded_highlands", 1.8, 0x79B0EE, 0xB0A860, ["gorge_falls"], ["highland_shrubs", "dead_bush"],
                [("goat", 6, 1, 3), ("armadillo", 3, 1, 2)], ["minecraft:ore_gold_extra"])
+    make_biome("umber_fen", 0.9, 0x8FB2D8, 0x8C7F4C, ["boulder_dome"],
+               ["fen_trees", "fen_giants", "fen_grass", "fen_tall_grass", "fen_ferns", "fen_berries", "fen_mushrooms", "fen_bushes",
+                "fen_reeds", "minecraft:patch_waterlily", "minecraft:seagrass_river"],
+               [("frog", 10, 2, 5), ("rabbit", 4, 2, 3)], ["minecraft:disk_clay"], drowned=20, rain=True, water=0x5F7566)
+    beds = ["minecraft:disk_sand", "minecraft:disk_clay", "minecraft:disk_gravel"]
+    geode = ["minecraft:amethyst_geode"]
+    make_biome(RIVERS, 1.6, 0x79B4F2, 0xC8BC6E, geode, ["waterside_cane", "minecraft:seagrass_river"], [], beds,
+               drowned=100, swimmers=[("squid", 2, 1, 4)], fish=[("salmon", 5, 1, 5)])
+    sea = [("cod", 10, 3, 6), ("pufferfish", 5, 1, 3), ("tropical_fish", 25, 8, 8)]
+    make_biome(SHALLOWS, 1.6, 0x79B4F2, 0xC8BC6E, geode, ["minecraft:seagrass_warm", "minecraft:kelp_warm"], [], beds,
+               drowned=5, swimmers=[("squid", 10, 1, 2), ("dolphin", 2, 1, 2)], fish=sea)
+    make_biome(DEEP, 1.6, 0x79B4F2, 0xC8BC6E, geode, ["minecraft:seagrass_deep_warm", "minecraft:kelp_warm"], [], beds,
+               drowned=5, swimmers=[("squid", 8, 1, 4), ("dolphin", 2, 1, 2)], fish=sea)
 
 
 def climate():
@@ -196,17 +221,19 @@ def climate():
     def put(b, t=ANY, h=ANY, c=ANY, e=ANY, w=ANY):
         out.append({"biome": b if ":" in b else f"{ID}:{b}", "parameters": {
             "temperature": t, "humidity": h, "continentalness": c, "erosion": e, "weirdness": w, "depth": ANY, "offset": 0.0}})
-    put("minecraft:deep_lukewarm_ocean", c=[-2.0, OCEAN - 0.12])
-    put("minecraft:lukewarm_ocean", c=[OCEAN - 0.12, OCEAN + 0.02])
+    put(DEEP, c=[-2.0, OCEAN - 0.12])
+    put(SHALLOWS, c=[OCEAN - 0.12, OCEAN + 0.02])
     land = [OCEAN + 0.02, 2.0]
-    put("minecraft:river", c=land, w=[-RIVER, RIVER])
+    put(RIVERS, c=land, w=[-RIVER, RIVER])
     for bank in ([-2.0, -RIVER], [RIVER, 2.0]):
         put("banded_highlands", c=land, e=[CLIFF, 2.0], w=bank)
         low = [-2.0, CLIFF]
         put("ember_flats", h=[EMBER, 2.0], c=land, e=low, w=bank)
         put("cream_dunes", t=[-2.0, STEPPE], h=[-2.0, EMBER], c=land, e=low, w=bank)
         put("sage_steppe", t=[STEPPE, CREAM], h=[-2.0, EMBER], c=land, e=low, w=bank)
-        put("tan_basin", t=[CREAM, 2.0], h=[-2.0, EMBER], c=land, e=low, w=bank)
+        put("umber_fen", t=[FEN, 2.0], h=[-2.0, EMBER - FEN_EDGE], c=land, e=low, w=bank)
+        put("tan_basin", t=[CREAM, FEN], h=[-2.0, EMBER - FEN_EDGE], c=land, e=low, w=bank)
+        put("tan_basin", t=[CREAM, 2.0], h=[EMBER - FEN_EDGE, EMBER], c=land, e=low, w=bank)
     return out
 
 
@@ -246,14 +273,14 @@ def survives(block):
     return f("would_survive", state={"Name": f"minecraft:{block}", "Properties": {"age": "0"}})
 
 
-def tree(name, trunk, foliage, leaves, soil):
+def tree(name, trunk, foliage, leaves, soil, log="acacia_log"):
     leaf = {"distance": "7", "persistent": "false", "waterlogged": "false"}
     data("worldgen/configured_feature", name, f("tree", config={
         "decorators": [], "ignore_vines": True,
         # Only replaces ground that cannot hold a tree by itself.
         "below_trunk_provider": f("rule_based_state_provider", rules=[{
             "if_true": f("not", predicate=f("matching_block_tag", tag="minecraft:cannot_replace_below_tree_trunk")), "then": simple(soil)}]),
-        "trunk_provider": simple("acacia_log", axis="y"), "trunk_placer": trunk,
+        "trunk_provider": simple(log, axis="y"), "trunk_placer": trunk,
         "foliage_provider": simple(leaves, **leaf), "foliage_placer": foliage,
         "minimum_size": f("two_layers_feature_size", limit=1, lower_size=0, upper_size=2)}))
 
@@ -263,9 +290,12 @@ def features():
     data("worldgen/configured_feature", "spire_cluster", {"type": f"{ID}:spire_cluster", "config": {
         "min_height": 18, "max_height": 32,
         "palette": {"stone": stone, "ore": entries(iron_ore=5, copper_ore=5, coal_ore=5, gold_ore=1)}}})
-    data("worldgen/configured_feature", "boulder_dome", {"type": f"{ID}:boulder_dome", "config": {"palette": {"stone": stone}}})
+    data("worldgen/configured_feature", "boulder_dome", {"type": f"{ID}:boulder_dome", "config": {"palette": {
+        "crust": entries(granite=4, packed_mud=3, brown_terracotta=2), "stone": stone,
+        # One is picked per boulder, so a find is worth marking on the map.
+        "ore": entries(iron_ore=5, copper_ore=5, coal_ore=4, gold_ore=2, redstone_ore=2, lapis_ore=1)}}})
     placed("spire_cluster", ref("spire_cluster"), rare(20), SQUARE, on("OCEAN_FLOOR_WG"), BIOME)
-    placed("boulder_dome", ref("boulder_dome"), rare(26), SQUARE, on("OCEAN_FLOOR_WG"), BIOME)
+    placed("boulder_dome", ref("boulder_dome"), rare(18), SQUARE, on("OCEAN_FLOOR_WG"), BIOME)
 
     data("worldgen/configured_feature", "lava_crater", {"type": f"{ID}:lava_crater", "config": {"palette": {
         "scorched": entries(basalt=4, blackstone=4, tuff=2, smooth_basalt=2), "hot": entries(magma_block=6, basalt=2, blackstone=1)}}})
@@ -279,6 +309,18 @@ def features():
          f("acacia_foliage_placer", radius=2, offset=0), "acacia_leaves", "coarse_dirt")
     tree("shrub", f("straight_trunk_placer", base_height=1, height_rand_a=0, height_rand_b=0),
          f("bush_foliage_placer", radius=2, offset=1, height=2), "acacia_leaves", "coarse_dirt")
+    for name, base in (("fen_tree", 4), ("fen_tree_tall", 7)):
+        tree(name, f("forking_trunk_placer", base_height=base, height_rand_a=2, height_rand_b=1),
+             f("acacia_foliage_placer", radius=2, offset=0), "oak_leaves", "dirt", "oak_log")
+    data("worldgen/configured_feature", "fen_trees", f("random_selector", config={
+        "features": [{"chance": 0.3, "feature": {"feature": ref("fen_tree_tall"), "placement": []}}],
+        "default": {"feature": ref("fen_tree"), "placement": []}}))
+    data("worldgen/configured_feature", "fen_giants", f("random_selector", config={
+        "features": [{"chance": 0.4, "feature": {"feature": "minecraft:huge_red_mushroom", "placement": []}}],
+        "default": {"feature": "minecraft:huge_brown_mushroom", "placement": []}}))
+    fen = ("grass_block", "podzol", "coarse_dirt")
+    placed("fen_trees", ref("fen_trees"), rare(3), SQUARE, count(span(2, 5)), spread(7), on("OCEAN_FLOOR"), dry_ground(*fen), BIOME)
+    placed("fen_giants", ref("fen_giants"), rare(9), SQUARE, count(span(1, 3)), spread(6), on("OCEAN_FLOOR"), dry_ground("grass_block", "podzol"), BIOME)
     basin = ("packed_mud", "coarse_dirt")
     # One clump every few chunks, then several trees close together: bare ground stays the norm.
     placed("basin_trees", ref("basin_tree"), rare(7), SQUARE, count(span(5, 10)), spread(7), on("OCEAN_FLOOR"), dry_ground(*basin), BIOME)
@@ -298,6 +340,14 @@ def features():
            f("block_predicate_filter", predicate=f("all_of", predicates=[AIR, survives("sugar_cane"), beside_water])))
     placed("cactus", "minecraft:cactus", rare(5), SQUARE, on("MOTION_BLOCKING"), BIOME, count(10), scatter(7, 3),
            f("block_predicate_filter", predicate=f("all_of", predicates=[AIR, survives("cactus")])))
+    tuft("fen_grass", simple("short_grass"), ["grass_block", "podzol", "coarse_dirt", "mud"], 40, 7, count(3), *surface)
+    tuft("fen_tall_grass", simple("tall_grass", half="lower"), ["grass_block", "podzol", "coarse_dirt"], 40, 6, count(2), *surface)
+    tuft("fen_ferns", simple("large_fern", half="lower"), ["grass_block", "podzol"], 16, 5, rare(2), *surface)
+    tuft("fen_berries", simple("sweet_berry_bush", age="3"), ["grass_block", "podzol"], 8, 4, rare(7), *surface)
+    tuft("fen_mushrooms", simple("brown_mushroom"), ["podzol"], 20, 6, rare(2), *surface)
+    tuft("fen_bushes", simple("dead_bush"), ["coarse_dirt", "packed_mud", "mud", "podzol"], 10, 6, rare(1), *surface)
+    placed("fen_reeds", "minecraft:sugar_cane", count(5), SQUARE, on("MOTION_BLOCKING"), BIOME, count(20), scatter(4, 1),
+           f("block_predicate_filter", predicate=f("all_of", predicates=[AIR, survives("sugar_cane"), beside_water])))
 
 
 def tag(ns, path, values):
@@ -313,7 +363,7 @@ def main():
     spawn = {"temperature": [CREAM, 2.0], "humidity": [-2.0, EMBER], "continentalness": [0.0, 2.0], "erosion": [-2.0, CLIFF],
              "weirdness": [RIVER, 2.0], "depth": 0.0, "offset": 0.0}
     data("worldgen/noise_settings", "basins", {
-        "sea_level": SEA, "disable_mob_generation": False, "aquifers_enabled": True, "ore_veins_enabled": False, "legacy_random_source": False,
+        "sea_level": SEA, "disable_mob_generation": False, "aquifers_enabled": False, "ore_veins_enabled": False, "legacy_random_source": False,
         "default_block": {"Name": "minecraft:stone"}, "default_fluid": {"Name": "minecraft:water", "Properties": {"level": "0"}},
         "noise": {"min_y": -64, "height": 384, "size_horizontal": 1, "size_vertical": 2},
         "noise_router": router(), "spawn_target": [spawn], "surface_rule": surface()})
@@ -330,16 +380,31 @@ def main():
     data("worldgen/world_preset", "basins", preset)
     tag("minecraft", "worldgen/world_preset/normal", [f"{ID}:basins"])
     ours = [f"{ID}:{b}" for b in OURS]
+    river, shallows, deep = water = [f"{ID}:{b}" for b in WATER]
     tag(ID, "worldgen/biome/is_basin", [f"{ID}:tan_basin"])
     tag(ID, "worldgen/biome/is_ours", ours)
-    tag("minecraft", "worldgen/biome/is_overworld", ours)
-    for s in ("stronghold", "mineshaft", "trial_chambers", "ruined_portal_desert"):
-        tag("minecraft", f"worldgen/biome/has_structure/{s}", ours)
+    tag("minecraft", "worldgen/biome/is_overworld", ours + water)
+    for s in ("stronghold", "trial_chambers", "ruined_portal_desert"):
+        tag("minecraft", f"worldgen/biome/has_structure/{s}", ours + water if s != "ruined_portal_desert" else ours[:-1])
+    # Named one by one: joining the vanilla river and ocean groups would bring mineshafts back.
+    for s in ("ocean_ruin_warm", "shipwreck", "ruined_portal_ocean"):
+        tag("minecraft", f"worldgen/biome/has_structure/{s}", [shallows, deep])
+    tag(ID, "worldgen/biome/is_fen", [f"{ID}:umber_fen"])
+    tag("minecraft", "worldgen/biome/has_structure/ruined_portal_swamp", [f"{ID}:umber_fen"])
+    tag("minecraft", "worldgen/biome/has_structure/swamp_hut", [f"{ID}:umber_fen"])
+    tag("minecraft", "worldgen/biome/allows_surface_slime_spawns", [f"{ID}:umber_fen"])
+    tag("minecraft", "worldgen/biome/has_structure/ocean_monument", [deep])
+    tag("minecraft", "worldgen/biome/required_ocean_monument_surrounding", water)
+    tag("minecraft", "worldgen/biome/water_on_map_outlines", water)
+    for t in ("reduce_water_ambient_spawns", "more_frequent_drowned_spawns"):
+        tag("minecraft", f"worldgen/biome/{t}", [river])
+    tag("c", "worldgen/biome/is_river", [river])
+    tag("c", "worldgen/biome/is_ocean", [shallows, deep])
     tag("minecraft", "block/supports_dry_vegetation", ["minecraft:packed_mud"])
-    tag("minecraft", "worldgen/biome/spawns_warm_variant_farm_animals", ours)
+    tag("minecraft", "worldgen/biome/spawns_warm_variant_farm_animals", ours + water)
     write(RES, f"assets/{ID}/lang/en_us.json", {
         "generator.banded_basins.basins": "Basins",
-        **{f"biome.{ID}.{b}": b.replace("_", " ").title() for b in OURS}})
+        **{f"biome.{ID}.{b}": b.replace("_", " ").title() for b in OURS + WATER}})
     # The headless test server always loads the "flat" preset, so the test swaps ours in under that name.
     write(TEST, "data/minecraft/worldgen/world_preset/flat.json", preset)
 
