@@ -1,9 +1,9 @@
 {
   "values": [
-    "madjeff_basins:tan_basin",
-    "madjeff_basins:ember_flats",
-    "madjeff_basins:cream_dunes",
-    "madjeff_basins:sage_steppe",
-    "madjeff_basins:banded_highlands"
+    "banded_basins:tan_basin",
+    "banded_basins:ember_flats",
+    "banded_basins:cream_dunes",
+    "banded_basins:sage_steppe",
+    "banded_basins:banded_highlands"
   ]
 }

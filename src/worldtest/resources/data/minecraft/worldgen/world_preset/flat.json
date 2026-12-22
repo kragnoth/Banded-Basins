@@ -4,7 +4,7 @@
       "type": "minecraft:overworld",
       "generator": {
         "type": "minecraft:noise",
-        "settings": "madjeff_basins:basins",
+        "settings": "banded_basins:basins",
         "biome_source": {
           "type": "minecraft:multi_noise",
           "biomes": [
@@ -99,7 +99,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:banded_highlands",
+              "biome": "banded_basins:banded_highlands",
               "parameters": {
                 "temperature": [
                   -2.0,
@@ -129,7 +129,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:ember_flats",
+              "biome": "banded_basins:ember_flats",
               "parameters": {
                 "temperature": [
                   -2.0,
@@ -159,7 +159,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:cream_dunes",
+              "biome": "banded_basins:cream_dunes",
               "parameters": {
                 "temperature": [
                   -2.0,
@@ -189,7 +189,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:sage_steppe",
+              "biome": "banded_basins:sage_steppe",
               "parameters": {
                 "temperature": [
                   -0.24,
@@ -219,7 +219,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:tan_basin",
+              "biome": "banded_basins:tan_basin",
               "parameters": {
                 "temperature": [
                   -0.1,
@@ -249,7 +249,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:banded_highlands",
+              "biome": "banded_basins:banded_highlands",
               "parameters": {
                 "temperature": [
                   -2.0,
@@ -279,7 +279,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:ember_flats",
+              "biome": "banded_basins:ember_flats",
               "parameters": {
                 "temperature": [
                   -2.0,
@@ -309,7 +309,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:cream_dunes",
+              "biome": "banded_basins:cream_dunes",
               "parameters": {
                 "temperature": [
                   -2.0,
@@ -339,7 +339,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:sage_steppe",
+              "biome": "banded_basins:sage_steppe",
               "parameters": {
                 "temperature": [
                   -0.24,
@@ -369,7 +369,7 @@
               }
             },
             {
-              "biome": "madjeff_basins:tan_basin",
+              "biome": "banded_basins:tan_basin",
               "parameters": {
                 "temperature": [
                   -0.1,

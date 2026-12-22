@@ -3,20 +3,20 @@ loaderVersion = "[4,)"
 license = "All Rights Reserved"
 
 [[mods]]
-modId = "madjeff_basins"
+modId = "banded_basins"
 version = "${version}"
-displayName = "MadJeff Basins"
+displayName = "Banded Basins"
 authors = "Kragnoth"
 description = '''A world type of flat, single-colour basins, striped cliffs, winding rivers and ore spires.'''
 
-[[dependencies.madjeff_basins]]
+[[dependencies.banded_basins]]
 modId = "neoforge"
 type = "required"
 versionRange = "[21.1,)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.madjeff_basins]]
+[[dependencies.banded_basins]]
 modId = "minecraft"
 type = "required"
 versionRange = "[1.21.1,1.21.2)"

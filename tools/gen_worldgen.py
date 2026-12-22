@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
 TEST = ROOT / "src/worldtest/resources"
-ID = "madjeff_basins"
+ID = "banded_basins"
 SEA = 63
 
 
@@ -321,7 +321,7 @@ def main():
         tag("minecraft", f"worldgen/biome/has_structure/{s}", ours)
     tag("minecraft", "block/dead_bush_may_place_on", ["minecraft:packed_mud"])
     write(RES, f"assets/{ID}/lang/en_us.json", {
-        "generator.madjeff_basins.basins": "Basins",
+        "generator.banded_basins.basins": "Basins",
         **{f"biome.{ID}.{b}": b.replace("_", " ").title() for b in OURS}})
     # The headless test server always loads the "flat" preset, so the test swaps ours in under that name.
     write(TEST, "data/minecraft/worldgen/world_preset/flat.json", preset)

@@ -4,8 +4,8 @@ plugins {
 }
 
 version = project.mod_version
-group = 'com.kragnoth.madjeff'
-base.archivesName = "madjeff_basins-${project.minecraft_version}"
+group = 'com.kragnoth.bandedbasins'
+base.archivesName = "banded_basins-${project.minecraft_version}"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
@@ -24,22 +24,22 @@ neoForge {
     version = project.neo_version
     addModdingDependenciesTo(sourceSets.worldtest)
     mods {
-        madjeff_basins { sourceSet sourceSets.main }
-        madjeff_basins_test { sourceSet sourceSets.worldtest }
+        banded_basins { sourceSet sourceSets.main }
+        banded_basins_test { sourceSet sourceSets.worldtest }
     }
     runs {
         client {
             client()
-            loadedMods = [mods.madjeff_basins]
+            loadedMods = [mods.banded_basins]
         }
         worldTest {
             type = 'gameTestServer'
             sourceSet = sourceSets.worldtest
             gameDirectory = project.file('run-worldtest')
             jvmArgument '-Xmx2G'
-            systemProperty 'madjeff.seed', providers.gradleProperty('seed').getOrElse('4242')
-            systemProperty 'madjeff.chunks', providers.gradleProperty('chunks').getOrElse('20')
-            systemProperty 'madjeff.at', providers.gradleProperty('at').getOrElse('auto')
+            systemProperty 'basins.seed', providers.gradleProperty('seed').getOrElse('4242')
+            systemProperty 'basins.chunks', providers.gradleProperty('chunks').getOrElse('20')
+            systemProperty 'basins.at', providers.gradleProperty('at').getOrElse('auto')
         }
     }
 }
