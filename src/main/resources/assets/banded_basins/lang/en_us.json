@@ -4,5 +4,9 @@
   "biome.banded_basins.ember_flats": "Ember Flats",
   "biome.banded_basins.cream_dunes": "Cream Dunes",
   "biome.banded_basins.sage_steppe": "Sage Steppe",
-  "biome.banded_basins.banded_highlands": "Banded Highlands"
+  "biome.banded_basins.banded_highlands": "Banded Highlands",
+  "biome.banded_basins.umber_fen": "Umber Fen",
+  "biome.banded_basins.basin_river": "Basin River",
+  "biome.banded_basins.basin_shallows": "Basin Shallows",
+  "biome.banded_basins.basin_deep": "Basin Deep"
 }

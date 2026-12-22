@@ -1,0 +1,7 @@
+{
+  "values": [
+    "banded_basins:basin_river",
+    "banded_basins:basin_shallows",
+    "banded_basins:basin_deep"
+  ]
+}

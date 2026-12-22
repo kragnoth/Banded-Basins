@@ -8,9 +8,9 @@ from PIL import Image
 RUN = Path(__file__).resolve().parent.parent / "run-worldtest/out"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else RUN
 OUT.mkdir(parents=True, exist_ok=True)
-BIOME = {"tan_basin": (196, 156, 100), "ember_flats": (214, 110, 30), "cream_dunes": (232, 222, 178), "sage_steppe": (140, 139, 98), "banded_highlands": (140, 66, 48),
-         "river": (60, 120, 220), "lukewarm_ocean": (50, 90, 170), "deep_lukewarm_ocean": (30, 60, 130)}
-BLOCK = {"packed_mud": (142, 106, 79), "coarse_dirt": (119, 85, 59), "red_sand": (190, 102, 33), "sand": (219, 207, 163), "terracotta": (152, 94, 67),
+BIOME = {"umber_fen": (96, 92, 52), "tan_basin": (196, 156, 100), "ember_flats": (214, 110, 30), "cream_dunes": (232, 222, 178), "sage_steppe": (140, 139, 98), "banded_highlands": (140, 66, 48),
+         "basin_river": (60, 120, 220), "basin_shallows": (50, 90, 170), "basin_deep": (30, 60, 130)}
+BLOCK = {"mud": (60, 57, 61), "podzol": (92, 63, 24), "muddy_mangrove_roots": (70, 59, 45), "oak_leaves": (90, 105, 50), "oak_log": (109, 85, 50), "tall_grass": (150, 138, 80), "large_fern": (100, 120, 60), "sweet_berry_bush": (70, 100, 50), "brown_mushroom": (150, 110, 80), "brown_mushroom_block": (149, 111, 81), "red_mushroom_block": (200, 46, 45), "mushroom_stem": (203, 196, 185), "lily_pad": (40, 110, 40), "packed_mud": (142, 106, 79), "coarse_dirt": (119, 85, 59), "red_sand": (190, 102, 33), "sand": (219, 207, 163), "terracotta": (152, 94, 67),
          "orange_terracotta": (161, 83, 37), "yellow_terracotta": (186, 133, 35), "brown_terracotta": (77, 51, 35), "red_terracotta": (143, 61, 46),
          "white_terracotta": (209, 178, 161), "light_gray_terracotta": (135, 106, 97), "water": (50, 100, 200), "acacia_leaves": (95, 115, 50),
          "acacia_log": (103, 96, 86), "short_grass": (185, 175, 105), "dead_bush": (130, 95, 50), "allium": (160, 110, 200), "cactus": (85, 127, 43),
@@ -43,7 +43,7 @@ def suggest():
         for x in range(10, n - 10, 5):
             w = b[z - 10:z + 10, x - 10:x + 10]
             s = {k: (w == k).mean() for k in np.unique(w)}
-            v = min(s.get("banded_highlands", 0) * 1.0, 0.35) + min(s.get("river", 0) * 2, 0.2) + min(s.get("tan_basin", 0), 0.3) + min(s.get("ember_flats", 0), 0.2) + min(s.get("cream_dunes", 0), 0.15) + min(s.get("sage_steppe", 0), 0.25)
+            v = min(s.get("banded_highlands", 0) * 1.0, 0.35) + min(s.get("basin_river", 0) * 2, 0.2) + min(s.get("tan_basin", 0), 0.3) + min(s.get("ember_flats", 0), 0.2) + min(s.get("cream_dunes", 0), 0.15) + min(s.get("sage_steppe", 0), 0.25)
             best.append((round(v, 2), x * step - span // 2, z * step - span // 2))
     print("look at:", sorted(best)[::-1][:4])
 

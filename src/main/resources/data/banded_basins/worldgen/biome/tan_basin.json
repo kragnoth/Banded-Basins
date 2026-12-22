@@ -23,10 +23,7 @@
     [
       "banded_basins:boulder_dome"
     ],
-    [
-      "minecraft:monster_room",
-      "minecraft:monster_room_deep"
-    ],
+    [],
     [],
     [],
     [
@@ -54,13 +51,11 @@
       "minecraft:ore_diamond_buried",
       "minecraft:ore_lapis",
       "minecraft:ore_lapis_buried",
-      "minecraft:ore_copper",
-      "minecraft:underwater_magma"
+      "minecraft:ore_copper"
     ],
     [],
     [],
     [
-      "minecraft:glow_lichen",
       "banded_basins:basin_trees",
       "banded_basins:basin_shrubs",
       "banded_basins:pale_grass",
@@ -142,23 +137,9 @@
         "maxCount": 3
       }
     ],
-    "ambient": [
-      {
-        "type": "minecraft:bat",
-        "weight": 10,
-        "minCount": 8,
-        "maxCount": 8
-      }
-    ],
+    "ambient": [],
     "axolotls": [],
-    "underground_water_creature": [
-      {
-        "type": "minecraft:glow_squid",
-        "weight": 10,
-        "minCount": 4,
-        "maxCount": 6
-      }
-    ],
+    "underground_water_creature": [],
     "water_creature": [],
     "water_ambient": [],
     "misc": []

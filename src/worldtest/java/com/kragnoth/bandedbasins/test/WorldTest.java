@@ -63,6 +63,7 @@ public final class WorldTest {
             ServerLevel level = e.getServer().overworld();
             if (System.getenv("NO_OVERVIEW") == null) overview(level, out);
             area(level, out);
+            underground(level);
             liquids(level);
             System.out.println("WORLDTEST done");
         } catch (Throwable t) {
@@ -139,6 +140,60 @@ public final class WorldTest {
             }
         }
         System.out.println("WORLDTEST area ms " + (System.nanoTime() - t) / 1000000);
+    }
+
+    /** Counts open space under the ground, which should only be inside structures, and how much ore there is and where. */
+    private static void underground(ServerLevel level) {
+        int size = Integer.getInteger("basins.chunks");
+        String at = System.getProperty("basins.at");
+        int cx = at.equals("auto") ? 0 : Integer.parseInt(at.split(",")[0]) >> 4, cz = at.equals("auto") ? 0 : Integer.parseInt(at.split(",")[1]) >> 4;
+        int open = 0, inside = 0, boulders = 0, slices = 0;
+        Map<String, int[]> ores = new java.util.TreeMap<>();
+        java.util.Set<BlockPos> where = new java.util.LinkedHashSet<>();
+        for (int c = 0; c < size * size; c++) {
+            var chunk = level.getChunk(cx - size / 2 + c % size, cz - size / 2 + c / size);
+            // Geodes are hollow too, and sealed.
+            boolean structure = !chunk.getAllReferences().isEmpty() || chunk.getSections().length > 0 && java.util.Arrays.stream(chunk.getSections()).anyMatch(s -> s.maybeHas(b -> b.is(net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK)));
+            int shallow = 0;
+            long sx = 0, sz = 0;
+            for (int i = 0; i < 256; i++) {
+                int x = chunk.getPos().getMinBlockX() + (i & 15), z = chunk.getPos().getMinBlockZ() + (i >> 4);
+                int top = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+                for (int y = level.getMinBuildHeight(); y <= top; y++) {
+                    var s = chunk.getBlockState(new BlockPos(x, y, z));
+                    if (s.isAir() || !s.getFluidState().isEmpty()) {
+                        if (y > top - 4 || y >= 60) continue; // Higher up it is only the air under trees.
+                        if (structure) inside++;
+                        else { open++; if (where.size() < 6) where.add(new BlockPos(x, y, z)); }
+                    } else {
+                        String name = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+                        if (!name.endsWith("_ore")) continue;
+                        boolean high = y > top - 14 && y > 58;
+                        ores.computeIfAbsent(name.replace("deepslate_", ""), k -> new int[2])[high ? 0 : 1]++;
+                        if (high) { shallow++; sx += x; sz += z; }
+                    }
+                }
+            }
+            if (shallow > 25) boulders++;
+            if (shallow > 25 && slices++ < 4) slice(level, (int) (sx / shallow), (int) (sz / shallow));
+        }
+        System.out.println("WORLDTEST open space underground " + open + " " + where + ", in chunks with structures or geodes " + inside + ", chunks with rich surface rock " + boulders);
+        ores.forEach((k, v) -> System.out.println("WORLDTEST ore " + k + " near surface " + v[0] + " deep " + v[1]));
+    }
+
+    /** Prints a cut through one rock: ore as its first letter in capitals, other blocks as their first letter. */
+    private static void slice(ServerLevel level, int x, int z) {
+        int g = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x + 12, z);
+        System.out.println("WORLDTEST rock at " + x + " " + z + " in " + level.getBiome(new BlockPos(x, g, z)).unwrapKey().orElseThrow());
+        for (int y = g + 14; y >= g - 7; y--) {
+            StringBuilder line = new StringBuilder("WORLDTEST | ");
+            for (int dx = -12; dx <= 12; dx++) {
+                var s = level.getBlockState(new BlockPos(x + dx, y, z));
+                String name = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+                line.append(s.isAir() ? '.' : name.endsWith("_ore") ? Character.toUpperCase(name.charAt(0)) : name.charAt(0));
+            }
+            System.out.println(line);
+        }
     }
 
     /** Lists falls and craters, then runs the game's own liquid rules around them. Any change means something was not stable. */
