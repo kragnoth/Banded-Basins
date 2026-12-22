@@ -2,21 +2,18 @@
   "has_precipitation": false,
   "temperature": 2.0,
   "downfall": 0.0,
-  "effects": {
-    "fog_color": 14272424,
-    "sky_color": 8172272,
-    "water_color": 4100034,
-    "water_fog_color": 666173,
-    "grass_color": 12623968,
-    "foliage_color": 7307061,
-    "mood_sound": {
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
-      "block_search_extent": 8,
-      "offset": 2.0
-    }
+  "attributes": {
+    "minecraft:visual/fog_color": "#d9c7a8",
+    "minecraft:visual/sky_color": "#7cb2f0",
+    "minecraft:visual/water_fog_color": "#0a2a3d",
+    "minecraft:gameplay/snow_golem_melts": true
   },
-  "carvers": {},
+  "effects": {
+    "water_color": "#3e8fc2",
+    "grass_color": "#c0a060",
+    "foliage_color": "#6f7f35"
+  },
+  "carvers": [],
   "features": [
     [],
     [],

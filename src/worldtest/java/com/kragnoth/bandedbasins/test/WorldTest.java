@@ -1,30 +1,23 @@
 package com.kragnoth.bandedbasins.test;
 
 import java.io.PrintWriter;
-import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collection;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTestGenerator;
-import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.util.Unit;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
-import net.minecraft.world.level.storage.PrimaryLevelData;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
@@ -33,23 +26,18 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
 public final class WorldTest {
     private static final int STEP = 16, SPAN = 6144;
 
-    public WorldTest(IEventBus modBus) {
-        modBus.addListener((RegisterGameTestsEvent e) -> e.register(WorldTest.class));
+    public WorldTest() {
         NeoForge.EVENT_BUS.addListener(WorldTest::useSeed);
         NeoForge.EVENT_BUS.addListener(WorldTest::run);
     }
 
-    /** The test server refuses to start without a test; this one is never reached. */
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
-        return List.of(new TestFunction("world", "world", "minecraft:empty", 100, 0, true, h -> h.succeed()));
-    }
-
     private static void useSeed(ServerAboutToStartEvent e) {
         try {
-            Field f = PrimaryLevelData.class.getDeclaredField("worldOptions");
-            f.setAccessible(true);
-            f.set(e.getServer().getWorldData(), new WorldOptions(Long.getLong("basins.seed"), true, false));
+            // The seed is fixed by the test server, so swap it before any level exists.
+            var field = MinecraftServer.class.getDeclaredField("worldGenSettings");
+            field.setAccessible(true);
+            var old = e.getServer().getWorldGenSettings();
+            field.set(e.getServer(), new WorldGenSettings(new WorldOptions(Long.getLong("basins.seed", 1), true, false), old.dimensions()));
         } catch (ReflectiveOperationException x) {
             throw new IllegalStateException(x);
         }
@@ -85,7 +73,7 @@ public final class WorldTest {
             int x = i % n * STEP - SPAN / 2, z = i / n * STEP - SPAN / 2;
             heights[i] = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
             biomes[i] = gen.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(heights[i]), QuartPos.fromBlock(z), random.sampler())
-                .unwrapKey().orElseThrow().location().toString();
+                .unwrapKey().orElseThrow().identifier().toString();
         });
         try (PrintWriter w = new PrintWriter(out.resolve("overview.csv").toFile())) {
             w.println(n + "," + STEP + "," + SPAN);
@@ -105,9 +93,9 @@ public final class WorldTest {
             cz = Integer.parseInt(at.split(",")[1]) >> 4;
         }
         long t = System.nanoTime();
-        level.getChunkSource().addRegionTicket(TicketType.START, new ChunkPos(cx, cz), Math.min(size / 2 + 1, 32), Unit.INSTANCE);
+        level.getChunkSource().addTicketWithRadius(TicketType.FORCED, new ChunkPos(cx, cz), Math.min(size / 2 + 1, 32));
         Map<String, Integer> names = new LinkedHashMap<>();
-        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int n = size * 16;
         int x0 = (cx - size / 2) * 16, z0 = (cz - size / 2) * 16;
@@ -123,7 +111,7 @@ public final class WorldTest {
                 int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
                 int[] row = new int[28];
                 row[0] = y;
-                row[1] = id(names, level.getBiome(p.set(x, y, z)).unwrapKey().orElseThrow().location().toString());
+                row[1] = id(names, level.getBiome(p.set(x, y, z)).unwrapKey().orElseThrow().identifier().toString());
                 for (int k = 0; k < 26; k++) row[k + 2] = id(names, BuiltInRegistries.BLOCK.getKey(chunk.getBlockState(p.set(x, y - k, z)).getBlock()).toString());
                 cells[(z - z0) * n + x - x0] = row;
             }
@@ -164,14 +152,14 @@ public final class WorldTest {
                     if (s.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)) { magma++; hot = p; }
                 }
             }
-            if (longest > 8) { falls++; spots.add(chunk.getPos().toLong()); System.out.println("WORLDTEST fall " + fall.toShortString() + " drop " + longest); }
-            if (magma > 25) { craters++; spots.add(chunk.getPos().toLong()); System.out.println("WORLDTEST crater " + hot.toShortString() + " magma " + magma); }
+            if (longest > 8) { falls++; spots.add(chunk.getPos().pack()); System.out.println("WORLDTEST fall " + fall.toShortString() + " drop " + longest); }
+            if (magma > 25) { craters++; spots.add(chunk.getPos().pack()); System.out.println("WORLDTEST crater " + hot.toShortString() + " magma " + magma); }
         }
         int[] changed = new int[6];
         java.util.Set<BlockPos> samples = new java.util.LinkedHashSet<>();
         for (int pass = 0; pass < changed.length; pass++) {
             java.util.Set<Long> area = new java.util.LinkedHashSet<>();
-            for (long l : spots) for (int i = 0; i < 9; i++) area.add(new ChunkPos(ChunkPos.getX(l) + i % 3 - 1, ChunkPos.getZ(l) + i / 3 - 1).toLong());
+            for (long l : spots) for (int i = 0; i < 9; i++) area.add(new ChunkPos(ChunkPos.getX(l) + i % 3 - 1, ChunkPos.getZ(l) + i / 3 - 1).pack());
             for (long l : area) {
                 var chunk = level.getChunk(ChunkPos.getX(l), ChunkPos.getZ(l));
                 for (BlockPos p : BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), 56, chunk.getPos().getMinBlockZ(), chunk.getPos().getMaxBlockX(), 130, chunk.getPos().getMaxBlockZ())) {
@@ -182,7 +170,7 @@ public final class WorldTest {
                     BlockPos q = p.immutable();
                     before.add(level.getBlockState(q));
                     for (var d : net.minecraft.core.Direction.values()) before.add(level.getBlockState(q.relative(d)));
-                    fluid.tick(level, q);
+                    fluid.tick(level, q, level.getBlockState(q));
                     int k = 0;
                     boolean same = before.get(k++) == level.getBlockState(q);
                     for (var d : net.minecraft.core.Direction.values()) {
@@ -198,7 +186,7 @@ public final class WorldTest {
         // Prove the check can fail: a loose block of water in mid-air must count as a change.
         BlockPos loose = new BlockPos(cx * 16 + 8, 200, cz * 16 + 8);
         level.setBlock(loose, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
-        level.getFluidState(loose).tick(level, loose);
+        level.getFluidState(loose).tick(level, loose, level.getBlockState(loose));
         if (level.getFluidState(loose.below()).isEmpty()) throw new IllegalStateException("the liquid check does not notice leaks");
         System.out.println("WORLDTEST falls-chunks " + falls + " crater-chunks " + craters + " liquid changes per pass " + java.util.Arrays.toString(changed) + " at " + samples);
     }

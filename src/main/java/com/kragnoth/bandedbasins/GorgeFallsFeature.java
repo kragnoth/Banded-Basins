@@ -182,6 +182,8 @@ public class GorgeFallsFeature extends Feature<GorgeFallsFeature.Config> {
     }
 
     private static void plug(WorldGenLevel level, BlockPos.MutableBlockPos p, BlockPos lip, Site a, Direction side, int s, int t, int y, RockPalette palette, long seed) {
+        // Water stops at REACH; one block more is all it needs, and all that may be changed from this chunk.
+        if (Math.abs(a.x + a.out.getStepX() * s + side.getStepX() * t) > REACH + 1 || Math.abs(a.z + a.out.getStepZ() * s + side.getStepZ() * t) > REACH + 1) return;
         p.set(lip.getX() + a.out.getStepX() * s + side.getStepX() * t, y, lip.getZ() + a.out.getStepZ() * s + side.getStepZ() * t);
         if (level.getBlockState(p).isAir()) level.setBlock(p, palette.pick("wall", Rocks.mix(seed, 0, y, 0, 4)), 2);
     }

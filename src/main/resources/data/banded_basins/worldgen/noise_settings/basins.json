@@ -72,24 +72,34 @@
         }
       }
     },
-    "initial_density_without_jaggedness": {
-      "type": "minecraft:mul",
-      "argument1": 0.125,
-      "argument2": {
+    "preliminary_surface_level": {
+      "type": "minecraft:find_top_surface",
+      "density": {
         "type": "minecraft:add",
-        "argument1": "banded_basins:height",
+        "argument1": -0.390625,
         "argument2": {
           "type": "minecraft:mul",
-          "argument1": -1.0,
+          "argument1": 0.125,
           "argument2": {
-            "type": "minecraft:y_clamped_gradient",
-            "from_y": -64,
-            "to_y": 320,
-            "from_value": -64.0,
-            "to_value": 320.0
+            "type": "minecraft:add",
+            "argument1": "banded_basins:height",
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -1.0,
+              "argument2": {
+                "type": "minecraft:y_clamped_gradient",
+                "from_y": -64,
+                "to_y": 320,
+                "from_value": -64.0,
+                "to_value": 320.0
+              }
+            }
           }
         }
-      }
+      },
+      "cell_height": 8,
+      "lower_bound": -64,
+      "upper_bound": 320.0
     },
     "final_density": {
       "type": "minecraft:squeeze",

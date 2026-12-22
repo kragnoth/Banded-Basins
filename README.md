@@ -1,6 +1,6 @@
 # Banded Basins
 
-Minecraft 1.21.1, NeoForge 21.1. Adds a world type called **Basins**: tan basins, ember flats, cream dunes, sage steppe
+Minecraft 26.1.2, NeoForge 26.1.2 (Java 25). The 1.21.1 version is on the `main` branch. Adds a world type called **Basins**: tan basins, ember flats, cream dunes, sage steppe
 and banded highlands, with winding rivers, gorge waterfalls, ore spires, boulders and lava craters.
 
 - **Use it:** choose Basins as the world type when creating a world. Existing worlds are not changed.

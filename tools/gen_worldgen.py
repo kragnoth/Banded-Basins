@@ -90,7 +90,8 @@ def router():
         "temperature": ref("zone_warm"), "vegetation": ref("zone_ember"), "continents": ref("land"),
         "erosion": ref("uplift"), "ridges": ref("river"),
         "depth": mul(0.0625, above),
-        "initial_density_without_jaggedness": above,
+        # Where the ground roughly is: surface rules and the water table use it.
+        "preliminary_surface_level": f("find_top_surface", density=add(-0.390625, above), cell_height=8, lower_bound=-64, upper_bound=320.0),
         "final_density": f("squeeze", argument=f("interpolated", argument=body)),
         "vein_toggle": zero, "vein_ridged": zero, "vein_gap": zero,
     }
@@ -152,15 +153,18 @@ ore_gold_lower ore_redstone ore_redstone_lower ore_diamond ore_diamond_medium or
 ore_lapis_buried ore_copper underwater_magma""".split()]
 
 
+def colour(rgb): return f"#{rgb:06x}"
+
+
 def make_biome(name, temperature, sky, grass, rocks, plants, animals, ores_extra=()):
     def spawn(kind, weight, lo_, hi): return {"type": f"minecraft:{kind}", "weight": weight, "minCount": lo_, "maxCount": hi}
     data("worldgen/biome", name, {
         "has_precipitation": False, "temperature": temperature, "downfall": 0.0,
-        "effects": {
-            "fog_color": 0xD9C7A8, "sky_color": sky, "water_color": 0x3E8FC2, "water_fog_color": 0x0A2A3D,
-            "grass_color": grass, "foliage_color": 0x6F7F35,
-            "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}},
-        "carvers": {},
+        "attributes": {
+            "minecraft:visual/fog_color": colour(0xD9C7A8), "minecraft:visual/sky_color": colour(sky),
+            "minecraft:visual/water_fog_color": colour(0x0A2A3D), "minecraft:gameplay/snow_golem_melts": True},
+        "effects": {"water_color": colour(0x3E8FC2), "grass_color": colour(grass), "foliage_color": colour(0x6F7F35)},
+        "carvers": [],
         "features": [[], [], [f"{ID}:{r}" for r in rocks], ["minecraft:monster_room", "minecraft:monster_room_deep"], [], [],
                      ORES + list(ores_extra), [], [], ["minecraft:glow_lichen"] + [f"{ID}:{p}" for p in plants], []],
         "spawn_costs": {},
@@ -219,25 +223,36 @@ def count(n): return f("count", count=n)
 SQUARE, BIOME = f("in_square"), f("biome")
 def on(h): return f("heightmap", heightmap=h)
 def spread(n): return f("random_offset", xz_spread=f("uniform", min_inclusive=-n, max_inclusive=n), y_spread=0)
+def scatter(xz, y):
+    """Offsets that favour the middle, as the old random patches did."""
+    def around(n): return f("trapezoid", min=-n, max=n, plateau=0)
+    return f("random_offset", xz_spread=around(xz), y_spread=around(y))
 def span(a, b): return f("uniform", min_inclusive=a, max_inclusive=b)
 def dry_ground(*blocks):
     return f("block_predicate_filter", predicate=f("matching_blocks", offset=[0, -1, 0], blocks=[f"minecraft:{b}" for b in blocks]))
 
 
-def tuft(name, state, on_blocks, tries=48, reach=6):
-    """A patch of single plants, each only where it can live."""
-    data("worldgen/configured_feature", name, f("random_patch", config={
-        "tries": tries, "xz_spread": reach, "y_spread": 2,
-        "feature": {"feature": f("simple_block", config={"to_place": state}),
-                    "placement": [f("block_predicate_filter", predicate=f("all_of", predicates=[
-                        f("matching_blocks", blocks="minecraft:air"),
-                        f("matching_blocks", offset=[0, -1, 0], blocks=[f"minecraft:{b}" for b in on_blocks])]))]}}))
+AIR = f("matching_block_tag", tag="minecraft:air")
+
+
+def tuft(name, state, on_blocks, tries, reach, *mods):
+    """A patch of single plants, each only where it can live. mods say where patches go."""
+    data("worldgen/configured_feature", name, f("simple_block", config={"to_place": state}))
+    placed(name, ref(name), *mods, count(tries), scatter(reach, 2), f("block_predicate_filter", predicate=f("all_of", predicates=[
+        AIR, f("matching_blocks", offset=[0, -1, 0], blocks=[f"minecraft:{b}" for b in on_blocks])])))
+
+
+def survives(block):
+    return f("would_survive", state={"Name": f"minecraft:{block}", "Properties": {"age": "0"}})
 
 
 def tree(name, trunk, foliage, leaves, soil):
     leaf = {"distance": "7", "persistent": "false", "waterlogged": "false"}
     data("worldgen/configured_feature", name, f("tree", config={
-        "decorators": [], "dirt_provider": simple(soil), "force_dirt": False, "ignore_vines": True,
+        "decorators": [], "ignore_vines": True,
+        # Only replaces ground that cannot hold a tree by itself.
+        "below_trunk_provider": f("rule_based_state_provider", rules=[{
+            "if_true": f("not", predicate=f("matching_block_tag", tag="minecraft:cannot_replace_below_tree_trunk")), "then": simple(soil)}]),
         "trunk_provider": simple("acacia_log", axis="y"), "trunk_placer": trunk,
         "foliage_provider": simple(leaves, **leaf), "foliage_placer": foliage,
         "minimum_size": f("two_layers_feature_size", limit=1, lower_size=0, upper_size=2)}))
@@ -272,16 +287,17 @@ def features():
     placed("highland_shrubs", ref("shrub"), rare(3), SQUARE, count(span(1, 4)), spread(6), on("OCEAN_FLOOR"),
            dry_ground("terracotta", "brown_terracotta", "yellow_terracotta"), BIOME)
 
-    tuft("pale_grass", simple("short_grass"), ["coarse_dirt"], 64, 6)
-    tuft("steppe_grass", simple("short_grass"), ["grass_block"], 40, 7)
-    tuft("basin_flowers", simple("allium"), ["coarse_dirt"], 20, 4)
-    tuft("dead_bush", simple("dead_bush"), ["packed_mud", "coarse_dirt", "grass_block", "red_sand", "sand", "terracotta", "brown_terracotta", "yellow_terracotta"], 6, 7)
-    placed("pale_grass", ref("pale_grass"), count(3), SQUARE, on("WORLD_SURFACE_WG"), BIOME)
-    placed("steppe_grass", ref("steppe_grass"), count(2), SQUARE, on("WORLD_SURFACE_WG"), BIOME)
-    placed("basin_flowers", ref("basin_flowers"), rare(3), SQUARE, on("WORLD_SURFACE_WG"), BIOME)
-    placed("dead_bush", ref("dead_bush"), SQUARE, on("WORLD_SURFACE_WG"), BIOME)
-    placed("waterside_cane", "minecraft:patch_sugar_cane", rare(3), SQUARE, on("MOTION_BLOCKING"), BIOME)
-    placed("cactus", "minecraft:patch_cactus", rare(5), SQUARE, on("MOTION_BLOCKING"), BIOME)
+    surface = (SQUARE, on("WORLD_SURFACE_WG"), BIOME)
+    tuft("pale_grass", simple("short_grass"), ["coarse_dirt"], 64, 6, count(3), *surface)
+    tuft("steppe_grass", simple("short_grass"), ["grass_block"], 40, 7, count(2), *surface)
+    tuft("basin_flowers", simple("allium"), ["coarse_dirt"], 20, 4, rare(3), *surface)
+    tuft("dead_bush", simple("dead_bush"), ["packed_mud", "coarse_dirt", "grass_block", "red_sand", "sand", "terracotta", "brown_terracotta", "yellow_terracotta"], 6, 7, *surface)
+    beside_water = f("any_of", predicates=[f("matching_fluids", offset=o, fluids=["minecraft:water", "minecraft:flowing_water"])
+                                           for o in ([1, -1, 0], [-1, -1, 0], [0, -1, 1], [0, -1, -1])])
+    placed("waterside_cane", "minecraft:sugar_cane", rare(3), SQUARE, on("MOTION_BLOCKING"), BIOME, count(20), scatter(4, 0),
+           f("block_predicate_filter", predicate=f("all_of", predicates=[AIR, survives("sugar_cane"), beside_water])))
+    placed("cactus", "minecraft:cactus", rare(5), SQUARE, on("MOTION_BLOCKING"), BIOME, count(10), scatter(7, 3),
+           f("block_predicate_filter", predicate=f("all_of", predicates=[AIR, survives("cactus")])))
 
 
 def tag(ns, path, values):
@@ -319,7 +335,8 @@ def main():
     tag("minecraft", "worldgen/biome/is_overworld", ours)
     for s in ("stronghold", "mineshaft", "trial_chambers", "ruined_portal_desert"):
         tag("minecraft", f"worldgen/biome/has_structure/{s}", ours)
-    tag("minecraft", "block/dead_bush_may_place_on", ["minecraft:packed_mud"])
+    tag("minecraft", "block/supports_dry_vegetation", ["minecraft:packed_mud"])
+    tag("minecraft", "worldgen/biome/spawns_warm_variant_farm_animals", ours)
     write(RES, f"assets/{ID}/lang/en_us.json", {
         "generator.banded_basins.basins": "Basins",
         **{f"biome.{ID}.{b}": b.replace("_", " ").title() for b in OURS}})

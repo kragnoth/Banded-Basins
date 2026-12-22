@@ -13,9 +13,10 @@ BIOME = {"tan_basin": (196, 156, 100), "ember_flats": (214, 110, 30), "cream_dun
 BLOCK = {"packed_mud": (142, 106, 79), "coarse_dirt": (119, 85, 59), "red_sand": (190, 102, 33), "sand": (219, 207, 163), "terracotta": (152, 94, 67),
          "orange_terracotta": (161, 83, 37), "yellow_terracotta": (186, 133, 35), "brown_terracotta": (77, 51, 35), "red_terracotta": (143, 61, 46),
          "white_terracotta": (209, 178, 161), "light_gray_terracotta": (135, 106, 97), "water": (50, 100, 200), "acacia_leaves": (95, 115, 50),
-         "acacia_log": (103, 96, 86), "short_grass": (185, 175, 105), "dead_bush": (130, 95, 50), "allium": (160, 110, 200), "cactus": (85, 127, 43),
+         "acacia_log": (103, 96, 86), "short_grass": (185, 175, 105), "dead_bush": (130, 95, 50), "allium": (160, 110, 200), "cactus": (85, 127, 43), "cactus_flower": (225, 120, 160), "bush": (120, 135, 70), "firefly_bush": (110, 130, 65), "bubble_column": (70, 125, 215),
          "sugar_cane": (120, 170, 80), "sandstone": (216, 203, 155), "red_sandstone": (186, 99, 29), "stone": (125, 125, 125), "andesite": (136, 136, 136),
          "tuff": (108, 109, 102), "cobbled_deepslate": (77, 77, 80), "iron_ore": (136, 129, 122), "copper_ore": (124, 125, 120), "coal_ore": (105, 105, 105),
+         "deepslate_coal_ore": (74, 74, 76), "deepslate_copper_ore": (92, 93, 89), "deepslate_iron_ore": (106, 99, 94),
          "gold_ore": (145, 133, 106), "gravel": (131, 127, 126), "clay": (160, 166, 179),
          "lava": (255, 120, 20), "magma_block": (150, 65, 30), "basalt": (74, 73, 78), "smooth_basalt": (72, 72, 78), "blackstone": (42, 36, 41),
          "grass_block": (134, 133, 94), "dirt": (134, 96, 67), "granite": (149, 103, 85), "diorite": (188, 188, 188), "seagrass": (45, 105, 150), "tall_seagrass": (45, 105, 150)}
