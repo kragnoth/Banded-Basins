@@ -1,0 +1,16 @@
+{
+  "feature": "madjeff_basins:lava_crater",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 130
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR_WG"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "type": "madjeff_basins:boulder_dome",
+  "config": {
+    "palette": {
+      "stone": [
+        {
+          "state": {
+            "Name": "minecraft:stone"
+          },
+          "weight": 5
+        },
+        {
+          "state": {
+            "Name": "minecraft:andesite"
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "minecraft:tuff"
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "minecraft:cobbled_deepslate"
+          },
+          "weight": 3
+        }
+      ]
+    }
+  }
+}

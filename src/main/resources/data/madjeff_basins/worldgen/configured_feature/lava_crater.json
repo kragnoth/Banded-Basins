@@ -1,0 +1,53 @@
+{
+  "type": "madjeff_basins:lava_crater",
+  "config": {
+    "palette": {
+      "scorched": [
+        {
+          "state": {
+            "Name": "minecraft:basalt"
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "minecraft:blackstone"
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "minecraft:tuff"
+          },
+          "weight": 2
+        },
+        {
+          "state": {
+            "Name": "minecraft:smooth_basalt"
+          },
+          "weight": 2
+        }
+      ],
+      "hot": [
+        {
+          "state": {
+            "Name": "minecraft:magma_block"
+          },
+          "weight": 6
+        },
+        {
+          "state": {
+            "Name": "minecraft:basalt"
+          },
+          "weight": 2
+        },
+        {
+          "state": {
+            "Name": "minecraft:blackstone"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

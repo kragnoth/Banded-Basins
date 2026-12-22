@@ -1,0 +1,50 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.78'
+}
+
+version = project.mod_version
+group = 'com.kragnoth.madjeff'
+base.archivesName = "madjeff_basins-${project.minecraft_version}"
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+repositories { mavenCentral() }
+
+// Headless world generation check. Not part of the released jar.
+sourceSets {
+    worldtest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.worldtest)
+    mods {
+        madjeff_basins { sourceSet sourceSets.main }
+        madjeff_basins_test { sourceSet sourceSets.worldtest }
+    }
+    runs {
+        client {
+            client()
+            loadedMods = [mods.madjeff_basins]
+        }
+        worldTest {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.worldtest
+            gameDirectory = project.file('run-worldtest')
+            jvmArgument '-Xmx2G'
+            systemProperty 'madjeff.seed', providers.gradleProperty('seed').getOrElse('4242')
+            systemProperty 'madjeff.chunks', providers.gradleProperty('chunks').getOrElse('20')
+            systemProperty 'madjeff.at', providers.gradleProperty('at').getOrElse('auto')
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: version }
+}

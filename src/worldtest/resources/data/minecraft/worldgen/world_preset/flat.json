@@ -1,0 +1,427 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "madjeff_basins:basins",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "minecraft:deep_lukewarm_ocean",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  2.0
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -2.0,
+                  -0.5
+                ],
+                "erosion": [
+                  -2.0,
+                  2.0
+                ],
+                "weirdness": [
+                  -2.0,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "minecraft:lukewarm_ocean",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  2.0
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.5,
+                  -0.36
+                ],
+                "erosion": [
+                  -2.0,
+                  2.0
+                ],
+                "weirdness": [
+                  -2.0,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "minecraft:river",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  2.0
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  2.0
+                ],
+                "weirdness": [
+                  -0.045,
+                  0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:banded_highlands",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  2.0
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  0.16,
+                  2.0
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:ember_flats",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  2.0
+                ],
+                "humidity": [
+                  0.16,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:cream_dunes",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  -0.24
+                ],
+                "humidity": [
+                  -2.0,
+                  0.16
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:sage_steppe",
+              "parameters": {
+                "temperature": [
+                  -0.24,
+                  -0.1
+                ],
+                "humidity": [
+                  -2.0,
+                  0.16
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:tan_basin",
+              "parameters": {
+                "temperature": [
+                  -0.1,
+                  2.0
+                ],
+                "humidity": [
+                  -2.0,
+                  0.16
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:banded_highlands",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  2.0
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  0.16,
+                  2.0
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:ember_flats",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  2.0
+                ],
+                "humidity": [
+                  0.16,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:cream_dunes",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  -0.24
+                ],
+                "humidity": [
+                  -2.0,
+                  0.16
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:sage_steppe",
+              "parameters": {
+                "temperature": [
+                  -0.24,
+                  -0.1
+                ],
+                "humidity": [
+                  -2.0,
+                  0.16
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "madjeff_basins:tan_basin",
+              "parameters": {
+                "temperature": [
+                  -0.1,
+                  2.0
+                ],
+                "humidity": [
+                  -2.0,
+                  0.16
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:the_nether",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "minecraft:nether",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:nether"
+        }
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "minecraft:end",
+        "biome_source": {
+          "type": "minecraft:the_end"
+        }
+      }
+    }
+  }
+}
