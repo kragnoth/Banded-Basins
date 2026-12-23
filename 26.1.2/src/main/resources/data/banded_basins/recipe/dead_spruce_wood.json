@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "banded_basins:dead_spruce_log"
+  },
+  "result": {
+    "id": "banded_basins:dead_spruce_wood",
+    "count": 3
+  }
+}

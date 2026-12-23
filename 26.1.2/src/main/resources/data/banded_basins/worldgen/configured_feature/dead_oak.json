@@ -1,0 +1,29 @@
+{
+  "type": "banded_basins:dead_tree",
+  "config": {
+    "log": {
+      "Name": "banded_basins:dead_oak_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "wood": {
+      "Name": "banded_basins:dead_oak_wood",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "twigs": {
+      "Name": "banded_basins:dead_twigs",
+      "Properties": {
+        "facing": "up"
+      }
+    },
+    "min_height": 4,
+    "max_height": 7,
+    "limbs": 4,
+    "reach": 3,
+    "bend": 0.4,
+    "fallen": 0.2
+  }
+}

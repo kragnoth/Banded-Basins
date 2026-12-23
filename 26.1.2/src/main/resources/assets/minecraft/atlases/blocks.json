@@ -1,0 +1,21 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/oak_log",
+        "minecraft:block/oak_log_top",
+        "minecraft:block/spruce_log",
+        "minecraft:block/spruce_log_top",
+        "minecraft:block/acacia_log",
+        "minecraft:block/acacia_log_top",
+        "minecraft:block/birch_log",
+        "minecraft:block/birch_log_top"
+      ],
+      "palette_key": "banded_basins:palette/living_bark",
+      "permutations": {
+        "banded_basins_dead": "banded_basins:palette/dead_bark"
+      }
+    }
+  ]
+}

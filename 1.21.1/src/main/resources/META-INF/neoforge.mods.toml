@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "banded_basins"
+version = "${version}"
+displayName = "Banded Basins"
+authors = "Kragnoth"
+description = '''A world type of flat, single-colour basins, striped cliffs, winding rivers and ore spires.'''
+
+[[dependencies.banded_basins]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.banded_basins]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"

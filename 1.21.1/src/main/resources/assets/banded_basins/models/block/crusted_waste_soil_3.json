@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "banded_basins:block/crusted_waste_soil_3"
+  }
+}

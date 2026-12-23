@@ -1,0 +1,65 @@
+# Builds the mod and runs its headless world tests. On the "testing" branch both Minecraft versions sit side by side in folders.
+name: World tests
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      dirs: ${{ steps.find.outputs.dirs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: find
+        run: if [ -f gradlew ]; then echo 'dirs=["."]'; else echo 'dirs=["1.21.1","26.1.2"]'; fi >> "$GITHUB_OUTPUT"
+  world:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.plan.outputs.dirs) }}
+        place: ["4242 -704,-1920", "4242 2752,1408", "4242 1893,2654", "99 -2080,2960", "7 auto", "1234 auto"]
+    name: ${{ matrix.dir }} seed ${{ matrix.place }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            21
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ matrix.dir }}-${{ hashFiles(format('{0}/gradle.properties', matrix.dir), format('{0}/build.gradle', matrix.dir)) }}
+      - run: pip install --quiet numpy pillow
+      - run: ./gradlew build
+      - name: Generate a world and check it
+        env:
+          PLACE: ${{ matrix.place }}
+        run: |
+          read -r seed at <<< "$PLACE"
+          tools/worldtest.sh 16 "$at" "$seed"
+          log=run-worldtest/last.log
+          grep -q "WORLDTEST done" $log
+          ! grep -E "WORLDTEST FAIL|failures [1-9]|moved:|ERROR|Exception" $log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: world-${{ strategy.job-index }}
+          path: |
+            ${{ matrix.dir }}/run-worldtest/last.log
+            ${{ matrix.dir }}/run-worldtest/out/*.png
+          retention-days: 7

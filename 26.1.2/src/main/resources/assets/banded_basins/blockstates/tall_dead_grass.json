@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "banded_basins:block/tall_dead_grass_bottom"
+    },
+    "half=upper": {
+      "model": "banded_basins:block/tall_dead_grass_top"
+    }
+  }
+}

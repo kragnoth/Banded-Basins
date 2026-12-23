@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "banded_basins:block/dead_twigs"
+    },
+    "facing=down": {
+      "model": "banded_basins:block/dead_twigs",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "banded_basins:block/dead_twigs",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "banded_basins:block/dead_twigs",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "banded_basins:block/dead_twigs",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "banded_basins:block/dead_twigs",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

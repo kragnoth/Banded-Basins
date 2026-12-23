@@ -1,0 +1,91 @@
+{
+  "type": "banded_basins:boulder_dome",
+  "config": {
+    "palette": {
+      "crust": [
+        {
+          "state": {
+            "Name": "minecraft:granite"
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "minecraft:packed_mud"
+          },
+          "weight": 3
+        },
+        {
+          "state": {
+            "Name": "minecraft:brown_terracotta"
+          },
+          "weight": 2
+        }
+      ],
+      "stone": [
+        {
+          "state": {
+            "Name": "minecraft:stone"
+          },
+          "weight": 5
+        },
+        {
+          "state": {
+            "Name": "minecraft:andesite"
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "minecraft:tuff"
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "minecraft:cobbled_deepslate"
+          },
+          "weight": 3
+        }
+      ],
+      "ore": [
+        {
+          "state": {
+            "Name": "minecraft:iron_ore"
+          },
+          "weight": 5
+        },
+        {
+          "state": {
+            "Name": "minecraft:copper_ore"
+          },
+          "weight": 5
+        },
+        {
+          "state": {
+            "Name": "minecraft:coal_ore"
+          },
+          "weight": 4
+        },
+        {
+          "state": {
+            "Name": "minecraft:gold_ore"
+          },
+          "weight": 2
+        },
+        {
+          "state": {
+            "Name": "minecraft:redstone_ore"
+          },
+          "weight": 2
+        },
+        {
+          "state": {
+            "Name": "minecraft:lapis_ore"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

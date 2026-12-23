@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "chance": 0.25,
+        "feature": {
+          "feature": "banded_basins:dead_spruce",
+          "placement": []
+        }
+      },
+      {
+        "chance": 0.3,
+        "feature": {
+          "feature": "banded_basins:dead_acacia",
+          "placement": []
+        }
+      },
+      {
+        "chance": 0.25,
+        "feature": {
+          "feature": "banded_basins:dead_birch",
+          "placement": []
+        }
+      }
+    ],
+    "default": {
+      "feature": "banded_basins:dead_oak",
+      "placement": []
+    }
+  }
+}

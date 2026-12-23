@@ -1,0 +1,42 @@
+{
+  "type": "banded_basins:gorge_falls",
+  "config": {
+    "min_drop": 14,
+    "palette": {
+      "bed": [
+        {
+          "state": {
+            "Name": "minecraft:gravel"
+          },
+          "weight": 3
+        },
+        {
+          "state": {
+            "Name": "minecraft:granite"
+          },
+          "weight": 3
+        },
+        {
+          "state": {
+            "Name": "minecraft:coarse_dirt"
+          },
+          "weight": 1
+        }
+      ],
+      "wall": [
+        {
+          "state": {
+            "Name": "minecraft:terracotta"
+          },
+          "weight": 2
+        },
+        {
+          "state": {
+            "Name": "minecraft:brown_terracotta"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

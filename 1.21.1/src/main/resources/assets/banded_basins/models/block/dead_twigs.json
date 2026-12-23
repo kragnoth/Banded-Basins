@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "banded_basins:block/dead_twigs"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "banded_basins:withered_poppy"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "banded_basins:withered_cornflower"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "banded_basins:withered_daisy"
+          },
+          "weight": 3
+        }
+      ]
+    }
+  }
+}
