@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the world test's output: a wide biome/height map, a top-down view and an oblique view."""
-import sys
+import json, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -8,9 +8,13 @@ from PIL import Image
 RUN = Path(__file__).resolve().parent.parent / "run-worldtest/out"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else RUN
 OUT.mkdir(parents=True, exist_ok=True)
-BIOME = {"blighted_waste": (120, 128, 60), "umber_fen": (96, 92, 52), "tan_basin": (196, 156, 100), "ember_flats": (214, 110, 30), "cream_dunes": (232, 222, 178), "sage_steppe": (140, 139, 98), "banded_highlands": (140, 66, 48),
+BIOME = {"rime_dunes": (236, 238, 248), "frost_steppe": (196, 216, 208), "frozen_basin": (170, 176, 192), "frozen_fen": (120, 150, 158), "rime_highlands": (216, 196, 202),
+         "frozen_river": (160, 200, 240), "frozen_shallows": (130, 170, 214), "frozen_deep": (90, 126, 176),
+         "rust_basin": (160, 62, 44), "scarlet_fen": (122, 28, 38), "rust_highlands": (122, 44, 32), "rust_river": (150, 80, 92),
+         "blighted_waste": (120, 128, 60), "umber_fen": (96, 92, 52), "tan_basin": (196, 156, 100), "ember_flats": (214, 110, 30), "cream_dunes": (232, 222, 178), "sage_steppe": (140, 139, 98), "banded_highlands": (140, 66, 48),
          "basin_river": (60, 120, 220), "basin_shallows": (50, 90, 170), "basin_deep": (30, 60, 130)}
-BLOCK = {"cracked_waste_soil": (160, 139, 107), "crusted_waste_soil": (198, 187, 162), "waste_soil": (137, 115, 84), "blighted_mud": (66, 60, 39),
+BLOCK = {"snow": (240, 246, 248), "snow_block": (246, 251, 251), "ice": (150, 186, 250), "packed_ice": (141, 180, 250), "granite": (149, 103, 86), "gravel": (131, 127, 126), "spruce_leaves": (62, 88, 62), "spruce_log": (58, 37, 16),
+         "cracked_waste_soil": (160, 139, 107), "crusted_waste_soil": (198, 187, 162), "waste_soil": (137, 115, 84), "blighted_mud": (66, 60, 39),
          "dried_grass": (188, 164, 98), "dead_grass": (132, 116, 92), "tall_dead_grass": (142, 124, 88), "withered_poppy": (112, 66, 50), "withered_cornflower": (108, 104, 116),
          "withered_daisy": (170, 154, 120), "dead_twigs": (116, 103, 86), "dead_oak_log": (112, 104, 92), "dead_spruce_log": (92, 86, 78), "dead_acacia_log": (120, 114, 106),
          "dead_birch_log": (200, 196, 186), "dead_oak_wood": (112, 104, 92), "dead_spruce_wood": (92, 86, 78), "dead_acacia_wood": (120, 114, 106), "dead_birch_wood": (200, 196, 186),
@@ -52,6 +56,22 @@ def suggest():
     print("look at:", sorted(best)[::-1][:4])
 
 
+def tint(top, cells, names):
+    """Grass, leaves and water take their colour from the biome they are in, as in the game."""
+    folder = Path(__file__).resolve().parent.parent / "src/main/resources/data/banded_basins/worldgen/biome"
+    kinds = {"grass_color": (("grass_block", "short_grass", "tall_grass", "large_fern", "sugar_cane"), 0.75),
+             "foliage_color": (("oak_leaves", "acacia_leaves"), 0.8), "water_color": (("water",), 0.85)}
+    for i, name in enumerate(names):
+        path = folder / f"{name}.json"
+        if not path.exists(): continue
+        effects = json.loads(path.read_text())["effects"]
+        for key, (blocks, strength) in kinds.items():
+            c = effects[key]
+            if isinstance(c, str): c = int(c[1:], 16)
+            here = (cells[..., 1] == i) & np.isin(cells[..., 2], [k for k, b in enumerate(names) if b in blocks])
+            top[here] = np.array([c >> 16, c >> 8 & 255, c & 255]) * strength
+
+
 def area():
     path = RUN / "area.csv"
     with path.open() as fh:
@@ -67,8 +87,7 @@ def area():
     air = names.index("air") if "air" in names else -1
     h = cells[..., 0]
     top = pal[cells[..., 2]]
-    wet = np.isin(cells[..., 2], [i for i, s in enumerate(names) if s == "water"]) & np.isin(cells[..., 1], [i for i, s in enumerate(names) if s == "blighted_waste"])
-    top[wet] = (98, 128, 40)
+    tint(top, cells, names)
     shade = np.clip(1 + (h - np.roll(h, 1, 0) + h - np.roll(h, 1, 1)) * 0.06, 0.55, 1.35)[..., None]
     shade[0], shade[:, 0] = 1, 1
     Image.fromarray(np.clip(top * shade, 0, 255).astype("uint8")).resize((n * 2, n * 2), 0).save(OUT / "top.png")

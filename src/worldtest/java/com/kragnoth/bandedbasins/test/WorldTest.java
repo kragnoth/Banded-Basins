@@ -31,7 +31,7 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
 /** Generates terrain in a headless test server, writes what came out to files, and quits. */
 @Mod("banded_basins_test")
 public final class WorldTest {
-    private static final int STEP = 16, SPAN = 6144;
+    private static final int STEP = 64, SPAN = 24576;
 
     public WorldTest(IEventBus modBus) {
         modBus.addListener((RegisterGameTestsEvent e) -> e.register(WorldTest.class));
@@ -94,8 +94,29 @@ public final class WorldTest {
             w.println(n + "," + STEP + "," + SPAN);
             for (int i = 0; i < n * n; i++) w.println(heights[i] + "," + biomes[i]);
         }
+        neighbours(biomes, n);
         System.out.println("WORLDTEST overview ms " + (System.nanoTime() - t) / 1000000);
     }
+
+    /** Share of each biome, and proof that frozen and red land never come close: the climate between them has to be temperate. */
+    private static void neighbours(String[] biomes, int n) {
+        var share = new java.util.TreeMap<String, Integer>();
+        int close = 0, reach = 256 / STEP;
+        for (int i = 0; i < n * n; i++) {
+            share.merge(biomes[i], 1, Integer::sum);
+            if (!cold(biomes[i])) continue;
+            for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
+                int x = i % n + dx, z = i / n + dz;
+                if (x >= 0 && z >= 0 && x < n && z < n && hot(biomes[z * n + x])) close++;
+            }
+        }
+        share.forEach((b, c) -> System.out.printf("WORLDTEST share %s %.1f%%%n", b, c * 100.0 / (n * n)));
+        System.out.println(close == 0 ? "WORLDTEST climates kept apart" : "WORLDTEST FAIL frozen within 256 blocks of red, " + close + " times");
+    }
+
+    private static boolean cold(String b) { return b.contains("rime_") || b.contains("frost_") || b.contains("frozen_"); }
+
+    private static boolean hot(String b) { return b.contains("rust_") || b.contains("scarlet_") || b.contains("ember_") || b.contains("blighted_"); }
 
     /** A square of finished chunks: top block, height, biome, and every surface structure start. */
     private static void area(ServerLevel level, Path out) throws Exception {
@@ -161,6 +182,10 @@ public final class WorldTest {
             for (int i = 0; i < 256; i++) {
                 int x = chunk.getPos().getMinBlockX() + (i & 15), z = chunk.getPos().getMinBlockZ() + (i >> 4);
                 int top = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+                // On frozen water the ground is the bed below, not the ice.
+                if (chunk.getBlockState(new BlockPos(x, top, z)).is(net.minecraft.world.level.block.Blocks.ICE)) {
+                    do top--; while (!chunk.getBlockState(new BlockPos(x, top, z)).getFluidState().isEmpty());
+                }
                 for (int y = level.getMinBuildHeight(); y <= top; y++) {
                     var s = chunk.getBlockState(new BlockPos(x, y, z));
                     if (s.isAir() || !s.getFluidState().isEmpty()) {

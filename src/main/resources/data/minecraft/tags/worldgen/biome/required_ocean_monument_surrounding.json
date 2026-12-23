@@ -1,7 +1,11 @@
 {
   "values": [
     "banded_basins:basin_river",
+    "banded_basins:rust_river",
+    "banded_basins:frozen_river",
     "banded_basins:basin_shallows",
-    "banded_basins:basin_deep"
+    "banded_basins:frozen_shallows",
+    "banded_basins:basin_deep",
+    "banded_basins:frozen_deep"
   ]
 }

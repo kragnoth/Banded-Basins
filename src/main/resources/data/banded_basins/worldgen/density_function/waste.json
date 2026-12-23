@@ -7,15 +7,15 @@
       "argument1": {
         "type": "minecraft:spline",
         "spline": {
-          "coordinate": "banded_basins:zone_warm",
+          "coordinate": "banded_basins:temperature",
           "points": [
             {
-              "location": 0.1,
+              "location": 0.17,
               "value": 0.0,
               "derivative": 0.0
             },
             {
-              "location": 0.15000000000000002,
+              "location": 0.22000000000000003,
               "value": 1.0,
               "derivative": 0.0
             }
@@ -25,16 +25,16 @@
       "argument2": {
         "type": "minecraft:spline",
         "spline": {
-          "coordinate": "banded_basins:zone_ember",
+          "coordinate": "banded_basins:wetness",
           "points": [
             {
-              "location": 0.16,
-              "value": 0.0,
+              "location": -0.27,
+              "value": 1.0,
               "derivative": 0.0
             },
             {
-              "location": 0.21000000000000002,
-              "value": 1.0,
+              "location": -0.22,
+              "value": 0.0,
               "derivative": 0.0
             }
           ]
