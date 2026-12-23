@@ -98,6 +98,7 @@ public class LavaCraterFeature extends Feature<LavaCraterFeature.Config> {
             if (far[dx + REACH][dz + REACH] >= 1) continue;
             burntTree(level, random, new BlockPos(o.getX() + dx, tops[dx + REACH][dz + REACH], o.getZ() + dz), i == 0 ? 13 + random.nextInt(6) : 4 + random.nextInt(8));
         }
+        Rocks.tidy(level, o, REACH);
         return true;
     }
 

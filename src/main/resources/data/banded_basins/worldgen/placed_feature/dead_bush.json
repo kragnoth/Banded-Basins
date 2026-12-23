@@ -54,7 +54,10 @@
               "minecraft:sand",
               "minecraft:terracotta",
               "minecraft:brown_terracotta",
-              "minecraft:yellow_terracotta"
+              "minecraft:yellow_terracotta",
+              "banded_basins:cracked_waste_soil",
+              "banded_basins:crusted_waste_soil",
+              "banded_basins:waste_soil"
             ]
           }
         ]

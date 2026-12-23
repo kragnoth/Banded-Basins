@@ -18,9 +18,11 @@ public final class BandedBasins {
         FEATURES.register("boulder_dome", BoulderDomeFeature::new);
         FEATURES.register("lava_crater", LavaCraterFeature::new);
         FEATURES.register("gorge_falls", GorgeFallsFeature::new);
+        FEATURES.register("dead_tree", DeadTreeFeature::new);
     }
 
     public BandedBasins(IEventBus modBus) {
         FEATURES.register(modBus);
+        WasteBlocks.register(modBus);
     }
 }

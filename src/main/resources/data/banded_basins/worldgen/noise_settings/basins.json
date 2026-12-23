@@ -504,6 +504,151 @@
                           "if_true": {
                             "type": "minecraft:biome",
                             "biome_is": [
+                              "banded_basins:blighted_waste"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:not",
+                                  "invert": {
+                                    "type": "minecraft:y_above",
+                                    "anchor": {
+                                      "absolute": 64
+                                    },
+                                    "surface_depth_multiplier": 0,
+                                    "add_stone_depth": false
+                                  }
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "banded_basins:blighted_mud"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "banded_basins:pool",
+                                  "min_threshold": 0.39,
+                                  "max_threshold": 9.0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "banded_basins:blighted_mud"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "banded_basins:pool",
+                                  "min_threshold": 0.33,
+                                  "max_threshold": 9.0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:coarse_dirt"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "banded_basins:pool",
+                                  "min_threshold": 0.27,
+                                  "max_threshold": 9.0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "banded_basins:waste_soil"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "banded_basins:pool",
+                                  "min_threshold": 0.2,
+                                  "max_threshold": 9.0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "banded_basins:crusted_waste_soil"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "banded_basins:patch",
+                                  "min_threshold": 0.38,
+                                  "max_threshold": 9.0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "banded_basins:crusted_waste_soil"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "banded_basins:patch",
+                                  "min_threshold": -9.0,
+                                  "max_threshold": -0.55
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:coarse_dirt"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "banded_basins:patch",
+                                  "min_threshold": -0.55,
+                                  "max_threshold": -0.38
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "banded_basins:waste_soil"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "banded_basins:cracked_waste_soil"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
                               "banded_basins:basin_river"
                             ]
                           },
@@ -634,6 +779,41 @@
                         "if_true": {
                           "type": "minecraft:biome",
                           "biome_is": [
+                            "banded_basins:blighted_waste"
+                          ]
+                        },
+                        "then_run": {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "noise": "banded_basins:patch",
+                                "min_threshold": 0.5,
+                                "max_threshold": 9.0
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:clay"
+                                }
+                              }
+                            },
+                            {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "banded_basins:blighted_mud"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:biome",
+                          "biome_is": [
                             "banded_basins:basin_river"
                           ]
                         },
@@ -738,6 +918,21 @@
                     "if_true": {
                       "type": "minecraft:biome",
                       "biome_is": [
+                        "banded_basins:blighted_waste"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "banded_basins:waste_soil"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
                         "banded_basins:banded_highlands"
                       ]
                     },
@@ -778,6 +973,7 @@
               "banded_basins:sage_steppe",
               "banded_basins:banded_highlands",
               "banded_basins:umber_fen",
+              "banded_basins:blighted_waste",
               "banded_basins:basin_river"
             ]
           },

@@ -3,6 +3,8 @@ package com.kragnoth.bandedbasins;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -43,16 +45,33 @@ final class Rocks {
         return new BlockPos((at.getX() & ~15) + 8, at.getY(), (at.getZ() & ~15) + 8);
     }
 
-    /** True if another feature has already dug into or built on the area. */
+    /** True if another feature has already dug into or built on the area. Looks at every column, as a trunk is one block wide. */
     static boolean disturbed(WorldGenLevel level, BlockPos at, int reach) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -reach; dx <= reach; dx += 2) {
-            for (int dz = -reach; dz <= reach; dz += 2) {
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
                 int x = at.getX() + dx, z = at.getZ() + dz, y = ground(level, x, z);
                 if (!level.getBlockState(p.set(x, y, z)).blocksMotion() || level.getBlockState(p.set(x, y + 1, z)).blocksMotion()) return true;
             }
         }
         return false;
+    }
+
+    /** Clears plants that a neighbouring chunk had already grown on ground this feature has since dug up or covered. */
+    static void tidy(WorldGenLevel level, BlockPos at, int reach) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = at.getX() - reach; x <= at.getX() + reach; x++) {
+            for (int z = at.getZ() - reach; z <= at.getZ() + reach; z++) {
+                int y = ground(level, x, z);
+                // From the ground up, so the top half of a tall plant goes after the bottom half.
+                for (int up = 1; up <= 5; up++) {
+                    BlockState state = level.getBlockState(p.set(x, y + up, z));
+                    if (!state.isAir() && state.getFluidState().isEmpty() && !state.canSurvive(level, p)) {
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
     }
 
     private Rocks() {}

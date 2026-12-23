@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#banded_basins:waste_soils",
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "minecraft:packed_mud",
+    "minecraft:grass_block",
+    "minecraft:podzol",
+    "minecraft:mud"
+  ]
+}

@@ -49,8 +49,10 @@ public final class WorldTest {
             Path out = Path.of("out");
             Files.createDirectories(out);
             ServerLevel level = e.getServer().overworld();
+            BlockTest.run(level);
             if (System.getenv("NO_OVERVIEW") == null) overview(level, out);
             area(level, out);
+            BlockTest.growth(level);
             underground(level);
             liquids(level);
             System.out.println("WORLDTEST done");
@@ -191,7 +193,7 @@ public final class WorldTest {
         String at = System.getProperty("basins.at");
         int cx = at.equals("auto") ? 0 : Integer.parseInt(at.split(",")[0]) >> 4, cz = at.equals("auto") ? 0 : Integer.parseInt(at.split(",")[1]) >> 4;
         java.util.Set<Long> spots = new java.util.LinkedHashSet<>();
-        int falls = 0, craters = 0;
+        int falls = 0, craters = 0, ponds = 0;
         for (int c = 0; c < size * size; c++) {
             var chunk = level.getChunk(cx - size / 2 + c % size, cz - size / 2 + c / size);
             int longest = 0, magma = 0;
@@ -207,6 +209,7 @@ public final class WorldTest {
                     if (s.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)) { magma++; hot = p; }
                 }
             }
+            if (BlockTest.hasPond(level, chunk.getPos())) { ponds++; spots.add(chunk.getPos().pack()); }
             if (longest > 8) { falls++; spots.add(chunk.getPos().pack()); System.out.println("WORLDTEST fall " + fall.toShortString() + " drop " + longest); }
             if (magma > 25) { craters++; spots.add(chunk.getPos().pack()); System.out.println("WORLDTEST crater " + hot.toShortString() + " magma " + magma); }
         }
@@ -243,7 +246,7 @@ public final class WorldTest {
         level.setBlock(loose, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
         level.getFluidState(loose).tick(level, loose, level.getBlockState(loose));
         if (level.getFluidState(loose.below()).isEmpty()) throw new IllegalStateException("the liquid check does not notice leaks");
-        System.out.println("WORLDTEST falls-chunks " + falls + " crater-chunks " + craters + " liquid changes per pass " + java.util.Arrays.toString(changed) + " at " + samples);
+        System.out.println("WORLDTEST falls-chunks " + falls + " crater-chunks " + craters + " pond-chunks " + ponds + " liquid changes per pass " + java.util.Arrays.toString(changed) + " at " + samples);
     }
 
     /** Nothing but liquid between here and the sky. */

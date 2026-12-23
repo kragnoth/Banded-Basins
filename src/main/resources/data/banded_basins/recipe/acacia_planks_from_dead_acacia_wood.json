@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "banded_basins:dead_acacia_wood"
+  ],
+  "result": {
+    "id": "minecraft:acacia_planks",
+    "count": 2
+  }
+}

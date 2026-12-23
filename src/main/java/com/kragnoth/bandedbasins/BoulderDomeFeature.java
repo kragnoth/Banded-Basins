@@ -68,6 +68,7 @@ public class BoulderDomeFeature extends Feature<BoulderDomeFeature.Config> {
                 }
             }
         }
+        Rocks.tidy(level, o, REACH);
         return true;
     }
 }
