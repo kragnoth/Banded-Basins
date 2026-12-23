@@ -8,9 +8,13 @@ from PIL import Image
 RUN = Path(__file__).resolve().parent.parent / "run-worldtest/out"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else RUN
 OUT.mkdir(parents=True, exist_ok=True)
-BIOME = {"umber_fen": (96, 92, 52), "tan_basin": (196, 156, 100), "ember_flats": (214, 110, 30), "cream_dunes": (232, 222, 178), "sage_steppe": (140, 139, 98), "banded_highlands": (140, 66, 48),
+BIOME = {"blighted_waste": (120, 128, 60), "umber_fen": (96, 92, 52), "tan_basin": (196, 156, 100), "ember_flats": (214, 110, 30), "cream_dunes": (232, 222, 178), "sage_steppe": (140, 139, 98), "banded_highlands": (140, 66, 48),
          "basin_river": (60, 120, 220), "basin_shallows": (50, 90, 170), "basin_deep": (30, 60, 130)}
-BLOCK = {"mud": (60, 57, 61), "podzol": (92, 63, 24), "muddy_mangrove_roots": (70, 59, 45), "oak_leaves": (90, 105, 50), "oak_log": (109, 85, 50), "tall_grass": (150, 138, 80), "large_fern": (100, 120, 60), "sweet_berry_bush": (70, 100, 50), "brown_mushroom": (150, 110, 80), "brown_mushroom_block": (149, 111, 81), "red_mushroom_block": (200, 46, 45), "mushroom_stem": (203, 196, 185), "lily_pad": (40, 110, 40), "packed_mud": (142, 106, 79), "coarse_dirt": (119, 85, 59), "red_sand": (190, 102, 33), "sand": (219, 207, 163), "terracotta": (152, 94, 67),
+BLOCK = {"cracked_waste_soil": (160, 139, 107), "crusted_waste_soil": (198, 187, 162), "waste_soil": (137, 115, 84), "blighted_mud": (66, 60, 39),
+         "dried_grass": (188, 164, 98), "dead_grass": (132, 116, 92), "tall_dead_grass": (142, 124, 88), "withered_poppy": (112, 66, 50), "withered_cornflower": (108, 104, 116),
+         "withered_daisy": (170, 154, 120), "dead_twigs": (116, 103, 86), "dead_oak_log": (112, 104, 92), "dead_spruce_log": (92, 86, 78), "dead_acacia_log": (120, 114, 106),
+         "dead_birch_log": (200, 196, 186), "dead_oak_wood": (112, 104, 92), "dead_spruce_wood": (92, 86, 78), "dead_acacia_wood": (120, 114, 106), "dead_birch_wood": (200, 196, 186),
+         "mud": (60, 57, 61), "podzol": (92, 63, 24), "muddy_mangrove_roots": (70, 59, 45), "oak_leaves": (90, 105, 50), "oak_log": (109, 85, 50), "tall_grass": (150, 138, 80), "large_fern": (100, 120, 60), "sweet_berry_bush": (70, 100, 50), "brown_mushroom": (150, 110, 80), "brown_mushroom_block": (149, 111, 81), "red_mushroom_block": (200, 46, 45), "mushroom_stem": (203, 196, 185), "lily_pad": (40, 110, 40), "packed_mud": (142, 106, 79), "coarse_dirt": (119, 85, 59), "red_sand": (190, 102, 33), "sand": (219, 207, 163), "terracotta": (152, 94, 67),
          "orange_terracotta": (161, 83, 37), "yellow_terracotta": (186, 133, 35), "brown_terracotta": (77, 51, 35), "red_terracotta": (143, 61, 46),
          "white_terracotta": (209, 178, 161), "light_gray_terracotta": (135, 106, 97), "water": (50, 100, 200), "acacia_leaves": (95, 115, 50),
          "acacia_log": (103, 96, 86), "short_grass": (185, 175, 105), "dead_bush": (130, 95, 50), "allium": (160, 110, 200), "cactus": (85, 127, 43),
@@ -63,6 +67,8 @@ def area():
     air = names.index("air") if "air" in names else -1
     h = cells[..., 0]
     top = pal[cells[..., 2]]
+    wet = np.isin(cells[..., 2], [i for i, s in enumerate(names) if s == "water"]) & np.isin(cells[..., 1], [i for i, s in enumerate(names) if s == "blighted_waste"])
+    top[wet] = (98, 128, 40)
     shade = np.clip(1 + (h - np.roll(h, 1, 0) + h - np.roll(h, 1, 1)) * 0.06, 0.55, 1.35)[..., None]
     shade[0], shade[:, 0] = 1, 1
     Image.fromarray(np.clip(top * shade, 0, 255).astype("uint8")).resize((n * 2, n * 2), 0).save(OUT / "top.png")

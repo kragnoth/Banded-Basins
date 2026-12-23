@@ -49,6 +49,7 @@ public class SpireClusterFeature extends Feature<SpireClusterFeature.Config> {
             spire(level, origin.getX() + (int) Math.round(Math.cos(angle) * distance), origin.getZ() + (int) Math.round(Math.sin(angle) * distance),
                 1.6 + h / 14.0, h, seed + i + 1, soil, config.palette);
         }
+        Rocks.tidy(level, origin, 14);
         return true;
     }
 

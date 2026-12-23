@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "banded_basins:block/tall_dead_grass_bottom"
+  },
+  "render_type": "minecraft:cutout"
+}

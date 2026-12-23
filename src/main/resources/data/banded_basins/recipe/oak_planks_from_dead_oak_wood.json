@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "banded_basins:dead_oak_wood"
+    }
+  ],
+  "result": {
+    "id": "minecraft:oak_planks",
+    "count": 2
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 10,
+    "xz_spread": 4,
+    "y_spread": 2,
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "data": {
+                  "Name": "banded_basins:withered_poppy"
+                },
+                "weight": 2
+              },
+              {
+                "data": {
+                  "Name": "banded_basins:withered_cornflower"
+                },
+                "weight": 2
+              },
+              {
+                "data": {
+                  "Name": "banded_basins:withered_daisy"
+                },
+                "weight": 3
+              }
+            ]
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:air"
+              },
+              {
+                "type": "minecraft:matching_blocks",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ],
+                "blocks": [
+                  "banded_basins:cracked_waste_soil",
+                  "banded_basins:crusted_waste_soil",
+                  "banded_basins:waste_soil",
+                  "minecraft:coarse_dirt"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

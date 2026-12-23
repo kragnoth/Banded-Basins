@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "banded_basins:block/withered_daisy"
+  },
+  "render_type": "minecraft:cutout"
+}

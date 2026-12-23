@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "banded_basins:dead_birch_log"
+    }
+  },
+  "result": {
+    "id": "banded_basins:dead_birch_wood",
+    "count": 3
+  }
+}

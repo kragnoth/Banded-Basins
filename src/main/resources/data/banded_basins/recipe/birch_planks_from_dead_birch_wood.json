@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "banded_basins:dead_birch_wood"
+    }
+  ],
+  "result": {
+    "id": "minecraft:birch_planks",
+    "count": 2
+  }
+}

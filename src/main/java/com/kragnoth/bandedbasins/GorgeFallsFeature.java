@@ -63,6 +63,7 @@ public class GorgeFallsFeature extends Feature<GorgeFallsFeature.Config> {
         }
         if (best == null || Rocks.nearStructure(level, o, REACH) || Rocks.disturbed(level, o, REACH)) return false;
         build(level, random, o, ground, best, sea, context.config().palette);
+        Rocks.tidy(level, o, REACH);
         return true;
     }
 
