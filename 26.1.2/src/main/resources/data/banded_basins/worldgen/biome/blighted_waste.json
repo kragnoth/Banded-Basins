@@ -53,7 +53,9 @@
     [],
     [],
     [
-      "banded_basins:waste_trees",
+      "banded_basins:waste_spruce_stand",
+      "banded_basins:waste_mixed_stand",
+      "banded_basins:waste_acacia_stand",
       "banded_basins:dried_grass",
       "banded_basins:dead_grass",
       "banded_basins:tall_dead_grass",

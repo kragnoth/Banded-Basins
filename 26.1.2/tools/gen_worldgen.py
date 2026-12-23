@@ -245,7 +245,7 @@ def biomes():
                 "fen_reeds", "minecraft:patch_waterlily", "minecraft:seagrass_river"],
                [("frog", 10, 2, 5), ("rabbit", 4, 2, 3)], ["minecraft:disk_clay"], drowned=20, rain=True, water=0x5F7566)
     make_biome("blighted_waste", 1.6, 0xA3A08A, 0x9C8A58, ["boulder_dome"],
-               ["waste_trees", "dried_grass", "dead_grass", "tall_dead_grass", "withered_flowers", "dead_bush"], [("rabbit", 1, 1, 2)],
+               ["waste_spruce_stand", "waste_mixed_stand", "waste_acacia_stand", "dried_grass", "dead_grass", "tall_dead_grass", "withered_flowers", "dead_bush"], [("rabbit", 1, 1, 2)],
                water=0x6F9A1F, water_fog=0x2C3A0A, fog=0xB3A98A, foliage=0x8A7648,
                monsters=[("husk", 90, 2, 4), ("skeleton", 50, 1, 2), ("spider", 50, 1, 2), ("creeper", 40, 1, 2), ("enderman", 5, 1, 1), ("witch", 5, 1, 1)])
     beds = ["minecraft:disk_sand", "minecraft:disk_clay", "minecraft:disk_gravel"]
@@ -436,15 +436,20 @@ def features():
     placed("fen_reeds", "minecraft:sugar_cane", count(5), SQUARE, on("MOTION_BLOCKING"), BIOME, count(20), scatter(4, 1),
            f("block_predicate_filter", predicate=f("all_of", predicates=[AIR, survives("sugar_cane"), beside_water])))
 
-    # Few and far between, in loose stands. What stood here once was a mixed wood.
+    # Few and far between, in loose stands.
     dead_tree("oak", 4, 7, 4, 3, 0.4, 0.2)
     dead_tree("spruce", 7, 12, 5, 1, 0.0, 0.25)
     dead_tree("acacia", 4, 7, 3, 3, 0.9, 0.1)
     dead_tree("birch", 5, 8, 3, 2, 0.1, 0.3)
-    data("worldgen/configured_feature", "waste_trees", f("random_selector", config={
-        "features": [{"chance": c, "feature": {"feature": ref(f"dead_{w}"), "placement": []}} for w, c in (("spruce", 0.25), ("acacia", 0.3), ("birch", 0.25))],
-        "default": {"feature": ref("dead_oak"), "placement": []}}))
-    placed("waste_trees", ref("waste_trees"), rare(3), SQUARE, count(span(1, 4)), spread(7), on("OCEAN_FLOOR"), dry_ground(*WASTE_GROUND), BIOME)
+    # Each kind of land grows its own mix, told apart by a slow noise. Oak and birch fill the gap, so spruce and acacia never meet.
+    def when(level, below, above): return {"type": "minecraft:noise_threshold_count", "noise_level": level, "below_noise": below, "above_noise": above}
+    for name, mix, where in (("spruce", (("spruce", 0.6), ("birch", 0.5)), [when(-0.25, 1, 0)]),
+                             ("mixed", (("birch", 0.5),), [when(-0.25, 0, 1), when(0.25, 1, 0)]),
+                             ("acacia", (("acacia", 0.6),), [when(0.25, 0, 1)])):
+        data("worldgen/configured_feature", f"waste_{name}_stand", f("random_selector", config={
+            "features": [{"chance": c, "feature": {"feature": ref(f"dead_{w}"), "placement": []}} for w, c in mix],
+            "default": {"feature": ref("dead_oak"), "placement": []}}))
+        placed(f"waste_{name}_stand", ref(f"waste_{name}_stand"), rare(3), *where, SQUARE, count(span(1, 4)), spread(7), on("OCEAN_FLOOR"), dry_ground(*WASTE_GROUND), BIOME)
     tuft("dried_grass", simple(ref("dried_grass")), WASTE_GROUND, 40, 6, count(2), *surface)
     tuft("dead_grass", simple(ref("dead_grass")), WASTE_GROUND + [ref("blighted_mud")], 24, 7, count(2), *surface)
     tuft("tall_dead_grass", simple(ref("tall_dead_grass"), half="lower"), ["coarse_dirt", ref("waste_soil"), ref("blighted_mud")], 40, 5, count(2), *surface)

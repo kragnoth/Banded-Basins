@@ -1,9 +1,21 @@
 {
-  "feature": "banded_basins:waste_trees",
+  "feature": "banded_basins:waste_mixed_stand",
   "placement": [
     {
       "type": "minecraft:rarity_filter",
       "chance": 3
+    },
+    {
+      "type": "minecraft:noise_threshold_count",
+      "noise_level": -0.25,
+      "below_noise": 0,
+      "above_noise": 1
+    },
+    {
+      "type": "minecraft:noise_threshold_count",
+      "noise_level": 0.25,
+      "below_noise": 1,
+      "above_noise": 0
     },
     {
       "type": "minecraft:in_square"

@@ -3,21 +3,14 @@
   "config": {
     "features": [
       {
-        "chance": 0.25,
+        "chance": 0.6,
         "feature": {
           "feature": "banded_basins:dead_spruce",
           "placement": []
         }
       },
       {
-        "chance": 0.3,
-        "feature": {
-          "feature": "banded_basins:dead_acacia",
-          "placement": []
-        }
-      },
-      {
-        "chance": 0.25,
+        "chance": 0.5,
         "feature": {
           "feature": "banded_basins:dead_birch",
           "placement": []
