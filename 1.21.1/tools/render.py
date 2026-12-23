@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the world test's output: a wide biome/height map, a top-down view and an oblique view."""
-import sys
+import json, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -56,6 +56,22 @@ def suggest():
     print("look at:", sorted(best)[::-1][:4])
 
 
+def tint(top, cells, names):
+    """Grass, leaves and water take their colour from the biome they are in, as in the game."""
+    folder = Path(__file__).resolve().parent.parent / "src/main/resources/data/banded_basins/worldgen/biome"
+    kinds = {"grass_color": (("grass_block", "short_grass", "tall_grass", "large_fern", "sugar_cane"), 0.75),
+             "foliage_color": (("oak_leaves", "acacia_leaves"), 0.8), "water_color": (("water",), 0.85)}
+    for i, name in enumerate(names):
+        path = folder / f"{name}.json"
+        if not path.exists(): continue
+        effects = json.loads(path.read_text())["effects"]
+        for key, (blocks, strength) in kinds.items():
+            c = effects[key]
+            if isinstance(c, str): c = int(c[1:], 16)
+            here = (cells[..., 1] == i) & np.isin(cells[..., 2], [k for k, b in enumerate(names) if b in blocks])
+            top[here] = np.array([c >> 16, c >> 8 & 255, c & 255]) * strength
+
+
 def area():
     path = RUN / "area.csv"
     with path.open() as fh:
@@ -71,8 +87,7 @@ def area():
     air = names.index("air") if "air" in names else -1
     h = cells[..., 0]
     top = pal[cells[..., 2]]
-    wet = np.isin(cells[..., 2], [i for i, s in enumerate(names) if s == "water"]) & np.isin(cells[..., 1], [i for i, s in enumerate(names) if s == "blighted_waste"])
-    top[wet] = (98, 128, 40)
+    tint(top, cells, names)
     shade = np.clip(1 + (h - np.roll(h, 1, 0) + h - np.roll(h, 1, 1)) * 0.06, 0.55, 1.35)[..., None]
     shade[0], shade[:, 0] = 1, 1
     Image.fromarray(np.clip(top * shade, 0, 255).astype("uint8")).resize((n * 2, n * 2), 0).save(OUT / "top.png")

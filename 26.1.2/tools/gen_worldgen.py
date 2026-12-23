@@ -252,15 +252,15 @@ def biomes():
     geode = ["minecraft:amethyst_geode"]
     # The red side
     make_biome("rust_basin", 1.9, 0xE0A884, 0xB98A4A, ["boulder_dome"], ["rust_trees", "rust_shrubs", "pale_grass", "dead_bush", "waterside_cane"],
-               [("armadillo", 8, 2, 3), ("rabbit", 5, 2, 3)], water=0xA0563C, water_fog=0x3A1810, fog=0xE2B492, foliage=0x8F5A2C)
+               [("armadillo", 8, 2, 3), ("rabbit", 5, 2, 3)], water=0x6B2430, water_fog=0x260A10, fog=0xE2B492, foliage=0x8F5A2C)
     make_biome("scarlet_fen", 1.2, 0xD8A08C, 0x9A4434, ["boulder_dome"],
                ["fen_trees", "fen_giants", "fen_grass", "fen_tall_grass", "fen_ferns", "fen_berries", "fen_mushrooms", "fen_bushes",
                 "fen_reeds", "minecraft:patch_waterlily", "minecraft:seagrass_river"],
-               [("frog", 10, 2, 5), ("rabbit", 4, 2, 3)], ["minecraft:disk_clay"], drowned=20, rain=True, water=0x7A3B32, water_fog=0x2A100C, fog=0xD9AA98, foliage=0xA5301F)
+               [("frog", 10, 2, 5), ("rabbit", 4, 2, 3)], ["minecraft:disk_clay"], drowned=20, rain=True, water=0x54202E, water_fog=0x1E080E, fog=0xD9AA98, foliage=0xA5301F)
     make_biome("rust_highlands", 1.9, 0xDE9F78, 0xB07A48, ["gorge_falls"], ["highland_shrubs", "dead_bush"],
-               [("goat", 5, 1, 3), ("armadillo", 4, 1, 2)], ["minecraft:ore_gold_extra"], water=0xA0563C, water_fog=0x3A1810, fog=0xE2B492, foliage=0x8F5A2C)
+               [("goat", 5, 1, 3), ("armadillo", 4, 1, 2)], ["minecraft:ore_gold_extra"], water=0x6B2430, water_fog=0x260A10, fog=0xE2B492, foliage=0x8F5A2C)
     make_biome("rust_river", 1.9, 0xE0A884, 0xB98A4A, geode, ["waterside_cane", "minecraft:seagrass_river"], [], beds,
-               drowned=100, swimmers=[("squid", 2, 1, 4)], fish=[("salmon", 5, 1, 5)], water=0xA0563C, water_fog=0x3A1810, fog=0xE2B492)
+               drowned=100, swimmers=[("squid", 2, 1, 4)], fish=[("salmon", 5, 1, 5)], water=0x6B2430, water_fog=0x260A10, fog=0xE2B492)
     # The frozen side
     ice = dict(cold=True, water=0x3D57D6, water_fog=0x0B1440, fog=0xC9D8E6, foliage=0x5F7F62,
                monsters=[("stray", 90, 2, 4), ("skeleton", 20, 1, 2), ("zombie", 60, 2, 4), ("spider", 60, 2, 3), ("creeper", 80, 2, 3), ("enderman", 10, 1, 2), ("witch", 5, 1, 1)])

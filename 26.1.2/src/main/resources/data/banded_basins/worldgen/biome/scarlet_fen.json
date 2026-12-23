@@ -5,11 +5,11 @@
   "attributes": {
     "minecraft:visual/fog_color": "#d9aa98",
     "minecraft:visual/sky_color": "#d8a08c",
-    "minecraft:visual/water_fog_color": "#2a100c",
+    "minecraft:visual/water_fog_color": "#1e080e",
     "minecraft:gameplay/snow_golem_melts": true
   },
   "effects": {
-    "water_color": "#7a3b32",
+    "water_color": "#54202e",
     "grass_color": "#9a4434",
     "foliage_color": "#a5301f"
   },
