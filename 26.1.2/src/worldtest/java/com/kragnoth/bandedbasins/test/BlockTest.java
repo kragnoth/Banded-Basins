@@ -143,8 +143,8 @@ final class BlockTest {
                     String n = name(s.getBlock());
                     found.merge(n, 1, Integer::sum);
                     if (n.endsWith("_log") || n.endsWith("_wood")) wood.add(p);
-                    else if (!n.endsWith("soil") && !n.endsWith("mud")) {
-                        check(s.canSurvive(level, p), n + " cannot survive at " + p.toShortString());
+                    else if (!n.endsWith("soil") && !n.endsWith("mud") && !byPortal(level, p)) {
+                        check(s.canSurvive(level, p), n + " cannot survive at " + p.toShortString() + ", state " + s + ", on " + level.getBlockState(p.below()) + ", under " + level.getBlockState(p.above()));
                         if (s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER)
                             check(level.getBlockState(p.above()).is(s.getBlock()), n + " has no top at " + p.toShortString());
                     }
@@ -171,6 +171,14 @@ final class BlockTest {
         }
         System.out.println("WORLDTEST growth " + found);
         System.out.println("WORLDTEST waste columns " + waste + " under water " + wet + ", trees " + trees + ", failures " + (failed - before));
+    }
+
+    /** The game's own ruined portals spread netherrack under whatever grows there, tall grass included. */
+    private static boolean byPortal(ServerLevel level, BlockPos p) {
+        for (BlockPos q : BlockPos.betweenClosed(p.offset(-3, -4, -3), p.offset(3, 1, 3))) {
+            if (level.getBlockState(q).is(net.minecraft.world.level.block.Blocks.NETHERRACK)) return true;
+        }
+        return false;
     }
 
     private BlockTest() {}

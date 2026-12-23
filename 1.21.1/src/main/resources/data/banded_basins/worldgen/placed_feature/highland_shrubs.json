@@ -41,7 +41,8 @@
         "blocks": [
           "minecraft:terracotta",
           "minecraft:brown_terracotta",
-          "minecraft:yellow_terracotta"
+          "minecraft:yellow_terracotta",
+          "minecraft:red_terracotta"
         ]
       }
     },

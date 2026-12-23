@@ -4,7 +4,7 @@
     "type": "minecraft:cache_2d",
     "argument": {
       "type": "minecraft:noise",
-      "noise": "banded_basins:zone_warm",
+      "noise": "banded_basins:wetness",
       "xz_scale": 1.0,
       "y_scale": 0.0
     }

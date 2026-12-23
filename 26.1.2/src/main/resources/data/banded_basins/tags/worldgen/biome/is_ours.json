@@ -1,11 +1,19 @@
 {
   "values": [
-    "banded_basins:tan_basin",
-    "banded_basins:ember_flats",
     "banded_basins:cream_dunes",
     "banded_basins:sage_steppe",
-    "banded_basins:banded_highlands",
+    "banded_basins:tan_basin",
     "banded_basins:umber_fen",
-    "banded_basins:blighted_waste"
+    "banded_basins:banded_highlands",
+    "banded_basins:blighted_waste",
+    "banded_basins:ember_flats",
+    "banded_basins:rust_basin",
+    "banded_basins:scarlet_fen",
+    "banded_basins:rust_highlands",
+    "banded_basins:rime_dunes",
+    "banded_basins:frost_steppe",
+    "banded_basins:frozen_basin",
+    "banded_basins:frozen_fen",
+    "banded_basins:rime_highlands"
   ]
 }

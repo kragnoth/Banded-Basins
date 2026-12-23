@@ -1,6 +1,8 @@
 {
   "values": [
     "banded_basins:basin_shallows",
-    "banded_basins:basin_deep"
+    "banded_basins:frozen_shallows",
+    "banded_basins:basin_deep",
+    "banded_basins:frozen_deep"
   ]
 }

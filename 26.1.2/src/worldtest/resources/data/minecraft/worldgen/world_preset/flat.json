@@ -9,10 +9,70 @@
           "type": "minecraft:multi_noise",
           "biomes": [
             {
-              "biome": "banded_basins:basin_deep",
+              "biome": "banded_basins:frozen_deep",
               "parameters": {
                 "temperature": [
                   -2.0,
+                  -0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -2.0,
+                  -0.5
+                ],
+                "erosion": [
+                  -2.0,
+                  2.0
+                ],
+                "weirdness": [
+                  -2.0,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:frozen_shallows",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  -0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.5,
+                  -0.36
+                ],
+                "erosion": [
+                  -2.0,
+                  2.0
+                ],
+                "weirdness": [
+                  -2.0,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:basin_deep",
+              "parameters": {
+                "temperature": [
+                  -0.17,
                   2.0
                 ],
                 "humidity": [
@@ -42,7 +102,7 @@
               "biome": "banded_basins:basin_shallows",
               "parameters": {
                 "temperature": [
-                  -2.0,
+                  -0.17,
                   2.0
                 ],
                 "humidity": [
@@ -69,10 +129,70 @@
               }
             },
             {
-              "biome": "banded_basins:basin_river",
+              "biome": "banded_basins:frozen_river",
               "parameters": {
                 "temperature": [
                   -2.0,
+                  -0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  2.0
+                ],
+                "weirdness": [
+                  -0.045,
+                  0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:basin_river",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  2.0
+                ],
+                "weirdness": [
+                  -0.045,
+                  0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:rust_river",
+              "parameters": {
+                "temperature": [
+                  0.17,
                   2.0
                 ],
                 "humidity": [
@@ -99,44 +219,14 @@
               }
             },
             {
-              "biome": "banded_basins:basin_river",
+              "biome": "banded_basins:rust_river",
               "parameters": {
                 "temperature": [
-                  -2.0,
+                  0.17,
                   2.0
                 ],
                 "humidity": [
-                  -2.0,
-                  0.16
-                ],
-                "continentalness": [
-                  -0.36,
-                  2.0
-                ],
-                "erosion": [
-                  -2.0,
-                  0.16
-                ],
-                "weirdness": [
-                  -0.045,
-                  0.045
-                ],
-                "depth": [
-                  -2.0,
-                  2.0
-                ],
-                "offset": 0.0
-              }
-            },
-            {
-              "biome": "banded_basins:basin_river",
-              "parameters": {
-                "temperature": [
-                  -2.0,
-                  0.1
-                ],
-                "humidity": [
-                  0.16,
+                  -0.22,
                   2.0
                 ],
                 "continentalness": [
@@ -162,12 +252,12 @@
               "biome": "banded_basins:blighted_waste",
               "parameters": {
                 "temperature": [
-                  0.1,
+                  0.17,
                   2.0
                 ],
                 "humidity": [
-                  0.16,
-                  2.0
+                  -2.0,
+                  -0.22
                 ],
                 "continentalness": [
                   -0.36,
@@ -189,10 +279,310 @@
               }
             },
             {
-              "biome": "banded_basins:banded_highlands",
+              "biome": "banded_basins:rime_highlands",
               "parameters": {
                 "temperature": [
                   -2.0,
+                  -0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  0.16,
+                  2.0
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:rime_dunes",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  -0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  -0.22
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:frost_steppe",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  -0.17
+                ],
+                "humidity": [
+                  -0.22,
+                  -0.02
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:frozen_basin",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  -0.17
+                ],
+                "humidity": [
+                  -0.02,
+                  0.26
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:frozen_fen",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  -0.17
+                ],
+                "humidity": [
+                  0.26,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:banded_highlands",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  0.16,
+                  2.0
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:cream_dunes",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  -0.22
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:sage_steppe",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  -0.22,
+                  -0.02
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:tan_basin",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  -0.02,
+                  0.26
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:umber_fen",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  0.26,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:rust_highlands",
+              "parameters": {
+                "temperature": [
+                  0.17,
                   2.0
                 ],
                 "humidity": [
@@ -222,24 +612,114 @@
               "biome": "banded_basins:ember_flats",
               "parameters": {
                 "temperature": [
-                  -2.0,
-                  0.1
+                  0.17,
+                  2.0
                 ],
                 "humidity": [
+                  -0.22,
+                  -0.02
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:rust_basin",
+              "parameters": {
+                "temperature": [
+                  0.17,
+                  2.0
+                ],
+                "humidity": [
+                  -0.02,
+                  0.26
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:scarlet_fen",
+              "parameters": {
+                "temperature": [
+                  0.17,
+                  2.0
+                ],
+                "humidity": [
+                  0.26,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  -2.0,
+                  -0.045
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:rime_highlands",
+              "parameters": {
+                "temperature": [
+                  -2.0,
+                  -0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
                   0.16,
                   2.0
                 ],
-                "continentalness": [
-                  -0.36,
-                  2.0
-                ],
-                "erosion": [
-                  -2.0,
-                  0.16
-                ],
                 "weirdness": [
-                  -2.0,
-                  -0.045
+                  0.045,
+                  2.0
                 ],
                 "depth": [
                   -2.0,
@@ -249,15 +729,15 @@
               }
             },
             {
-              "biome": "banded_basins:cream_dunes",
+              "biome": "banded_basins:rime_dunes",
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.24
+                  -0.17
                 ],
                 "humidity": [
                   -2.0,
-                  0.16
+                  -0.22
                 ],
                 "continentalness": [
                   -0.36,
@@ -268,8 +748,8 @@
                   0.16
                 ],
                 "weirdness": [
-                  -2.0,
-                  -0.045
+                  0.045,
+                  2.0
                 ],
                 "depth": [
                   -2.0,
@@ -279,15 +759,15 @@
               }
             },
             {
-              "biome": "banded_basins:sage_steppe",
+              "biome": "banded_basins:frost_steppe",
               "parameters": {
                 "temperature": [
-                  -0.24,
-                  -0.1
+                  -2.0,
+                  -0.17
                 ],
                 "humidity": [
-                  -2.0,
-                  0.16
+                  -0.22,
+                  -0.02
                 ],
                 "continentalness": [
                   -0.36,
@@ -298,8 +778,8 @@
                   0.16
                 ],
                 "weirdness": [
-                  -2.0,
-                  -0.045
+                  0.045,
+                  2.0
                 ],
                 "depth": [
                   -2.0,
@@ -309,15 +789,15 @@
               }
             },
             {
-              "biome": "banded_basins:umber_fen",
+              "biome": "banded_basins:frozen_basin",
               "parameters": {
                 "temperature": [
-                  0.28,
-                  2.0
+                  -2.0,
+                  -0.17
                 ],
                 "humidity": [
-                  -2.0,
-                  0.12
+                  -0.02,
+                  0.26
                 ],
                 "continentalness": [
                   -0.36,
@@ -328,8 +808,8 @@
                   0.16
                 ],
                 "weirdness": [
-                  -2.0,
-                  -0.045
+                  0.045,
+                  2.0
                 ],
                 "depth": [
                   -2.0,
@@ -339,15 +819,15 @@
               }
             },
             {
-              "biome": "banded_basins:tan_basin",
+              "biome": "banded_basins:frozen_fen",
               "parameters": {
                 "temperature": [
-                  -0.1,
-                  0.28
+                  -2.0,
+                  -0.17
                 ],
                 "humidity": [
-                  -2.0,
-                  0.12
+                  0.26,
+                  2.0
                 ],
                 "continentalness": [
                   -0.36,
@@ -358,38 +838,8 @@
                   0.16
                 ],
                 "weirdness": [
-                  -2.0,
-                  -0.045
-                ],
-                "depth": [
-                  -2.0,
+                  0.045,
                   2.0
-                ],
-                "offset": 0.0
-              }
-            },
-            {
-              "biome": "banded_basins:tan_basin",
-              "parameters": {
-                "temperature": [
-                  -0.1,
-                  2.0
-                ],
-                "humidity": [
-                  0.12,
-                  0.16
-                ],
-                "continentalness": [
-                  -0.36,
-                  2.0
-                ],
-                "erosion": [
-                  -2.0,
-                  0.16
-                ],
-                "weirdness": [
-                  -2.0,
-                  -0.045
                 ],
                 "depth": [
                   -2.0,
@@ -402,7 +852,157 @@
               "biome": "banded_basins:banded_highlands",
               "parameters": {
                 "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
                   -2.0,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  0.16,
+                  2.0
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:cream_dunes",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  -2.0,
+                  -0.22
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:sage_steppe",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  -0.22,
+                  -0.02
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:tan_basin",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  -0.02,
+                  0.26
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:umber_fen",
+              "parameters": {
+                "temperature": [
+                  -0.17,
+                  0.17
+                ],
+                "humidity": [
+                  0.26,
+                  2.0
+                ],
+                "continentalness": [
+                  -0.36,
+                  2.0
+                ],
+                "erosion": [
+                  -2.0,
+                  0.16
+                ],
+                "weirdness": [
+                  0.045,
+                  2.0
+                ],
+                "depth": [
+                  -2.0,
+                  2.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "banded_basins:rust_highlands",
+              "parameters": {
+                "temperature": [
+                  0.17,
                   2.0
                 ],
                 "humidity": [
@@ -432,12 +1032,12 @@
               "biome": "banded_basins:ember_flats",
               "parameters": {
                 "temperature": [
-                  -2.0,
-                  0.1
+                  0.17,
+                  2.0
                 ],
                 "humidity": [
-                  0.16,
-                  2.0
+                  -0.22,
+                  -0.02
                 ],
                 "continentalness": [
                   -0.36,
@@ -459,15 +1059,15 @@
               }
             },
             {
-              "biome": "banded_basins:cream_dunes",
+              "biome": "banded_basins:rust_basin",
               "parameters": {
                 "temperature": [
-                  -2.0,
-                  -0.24
+                  0.17,
+                  2.0
                 ],
                 "humidity": [
-                  -2.0,
-                  0.16
+                  -0.02,
+                  0.26
                 ],
                 "continentalness": [
                   -0.36,
@@ -489,105 +1089,15 @@
               }
             },
             {
-              "biome": "banded_basins:sage_steppe",
+              "biome": "banded_basins:scarlet_fen",
               "parameters": {
                 "temperature": [
-                  -0.24,
-                  -0.1
-                ],
-                "humidity": [
-                  -2.0,
-                  0.16
-                ],
-                "continentalness": [
-                  -0.36,
-                  2.0
-                ],
-                "erosion": [
-                  -2.0,
-                  0.16
-                ],
-                "weirdness": [
-                  0.045,
-                  2.0
-                ],
-                "depth": [
-                  -2.0,
-                  2.0
-                ],
-                "offset": 0.0
-              }
-            },
-            {
-              "biome": "banded_basins:umber_fen",
-              "parameters": {
-                "temperature": [
-                  0.28,
+                  0.17,
                   2.0
                 ],
                 "humidity": [
-                  -2.0,
-                  0.12
-                ],
-                "continentalness": [
-                  -0.36,
+                  0.26,
                   2.0
-                ],
-                "erosion": [
-                  -2.0,
-                  0.16
-                ],
-                "weirdness": [
-                  0.045,
-                  2.0
-                ],
-                "depth": [
-                  -2.0,
-                  2.0
-                ],
-                "offset": 0.0
-              }
-            },
-            {
-              "biome": "banded_basins:tan_basin",
-              "parameters": {
-                "temperature": [
-                  -0.1,
-                  0.28
-                ],
-                "humidity": [
-                  -2.0,
-                  0.12
-                ],
-                "continentalness": [
-                  -0.36,
-                  2.0
-                ],
-                "erosion": [
-                  -2.0,
-                  0.16
-                ],
-                "weirdness": [
-                  0.045,
-                  2.0
-                ],
-                "depth": [
-                  -2.0,
-                  2.0
-                ],
-                "offset": 0.0
-              }
-            },
-            {
-              "biome": "banded_basins:tan_basin",
-              "parameters": {
-                "temperature": [
-                  -0.1,
-                  2.0
-                ],
-                "humidity": [
-                  0.12,
-                  0.16
                 ],
                 "continentalness": [
                   -0.36,

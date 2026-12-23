@@ -1,0 +1,12 @@
+{
+  "values": [
+    "banded_basins:rime_dunes",
+    "banded_basins:frost_steppe",
+    "banded_basins:frozen_basin",
+    "banded_basins:frozen_fen",
+    "banded_basins:rime_highlands",
+    "banded_basins:frozen_river",
+    "banded_basins:frozen_shallows",
+    "banded_basins:frozen_deep"
+  ]
+}
