@@ -10,7 +10,7 @@
   },
   "effects": {
     "water_color": "#3e8fc2",
-    "grass_color": "#c8bc6e",
+    "grass_color": "#ddbb80",
     "foliage_color": "#6f7f35"
   },
   "carvers": [],
@@ -116,8 +116,32 @@
     ],
     "creature": [
       {
-        "type": "minecraft:armadillo",
+        "type": "minecraft:sheep",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:cow",
         "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:chicken",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:pig",
+        "weight": 5,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:armadillo",
+        "weight": 6,
         "minCount": 2,
         "maxCount": 3
       },

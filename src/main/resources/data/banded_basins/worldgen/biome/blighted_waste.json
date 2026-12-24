@@ -5,11 +5,31 @@
   "attributes": {
     "minecraft:visual/fog_color": "#b3a98a",
     "minecraft:visual/sky_color": "#a3a08a",
-    "minecraft:visual/water_fog_color": "#2c3a0a",
-    "minecraft:gameplay/snow_golem_melts": true
+    "minecraft:visual/water_fog_color": "#2a300e",
+    "minecraft:gameplay/snow_golem_melts": true,
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:white_ash"
+        },
+        "probability": 0.004
+      }
+    ],
+    "minecraft:visual/fog_end_distance": {
+      "modifier": "multiply",
+      "argument": 0.3
+    },
+    "minecraft:visual/sky_fog_end_distance": {
+      "modifier": "multiply",
+      "argument": 0.3
+    },
+    "minecraft:visual/cloud_fog_end_distance": {
+      "modifier": "multiply",
+      "argument": 0.3
+    }
   },
   "effects": {
-    "water_color": "#6f9a1f",
+    "water_color": "#66752e",
     "grass_color": "#9c8a58",
     "foliage_color": "#8a7648"
   },
@@ -53,11 +73,14 @@
     [],
     [],
     [
-      "banded_basins:waste_trees",
+      "banded_basins:waste_spruce_stand",
+      "banded_basins:waste_mixed_stand",
+      "banded_basins:waste_acacia_stand",
       "banded_basins:dried_grass",
       "banded_basins:dead_grass",
       "banded_basins:tall_dead_grass",
       "banded_basins:withered_flowers",
+      "banded_basins:fallen_twigs",
       "banded_basins:dead_bush"
     ],
     []

@@ -52,8 +52,7 @@ VARIANTS = {"cracked_waste_soil": 7, "crusted_waste_soil": 4, "waste_soil": 4, "
 DRY = [(147, 120, 91), (158, 131, 100), (168, 142, 110), (178, 153, 121), (189, 165, 133)]
 EARTH = [(97, 73, 53), (114, 88, 63), (130, 102, 74), (145, 116, 85), (160, 131, 98), (176, 149, 116)]
 SALT = [(188, 172, 145), (199, 185, 160), (210, 198, 175), (221, 212, 192)]
-WET = [(43, 38, 33), (51, 45, 38), (59, 53, 43), (67, 61, 48), (77, 70, 54)]
-SLIME = [(50, 50, 33), (58, 60, 37), (67, 71, 42)]
+WET = [(49, 43, 37), (54, 48, 40), (59, 53, 43), (65, 59, 46), (70, 64, 50)]
 CRACK, CRACK_LIP = (92, 70, 52), (122, 97, 73)
 
 
@@ -133,17 +132,12 @@ def soil(variant):
 
 
 def mud(variant):
-    """Flat wet mud: soft dark and light blotches with no lines in them, or it looks ploughed. The slime is a dull stain in the
-    mud rather than bright specks, which look like seedlings."""
-    rng = random.Random(450 + variant); fine, a, b = grain(rng, 0), smooth(rng, 4), smooth(rng, 5); out = {}
-    stains = [(rng.uniform(5, 10), rng.uniform(5, 10), rng.uniform(2.5, 4.5)) for _ in range((0, 1, 0, 1, 0, 1, 0, 0)[variant - 1])]
+    """Flat wet mud, close to one colour. Seen from above in a wide patch, any stain or strong blotch repeats and shows the block grid."""
+    rng = random.Random(450 + variant); fine, soft = grain(rng, 0), smooth(rng, 4); out = {}
     for y in range(16):
         for x in range(16):
-            # Blotches fade towards the sides, where they would be cut off by the next block.
             inside = min(1, (min(x, y, 15 - x, 15 - y) + 1) / 4)
-            wet = 0.5 + (a(x, y) * 0.6 + b(x, y) * 0.4 - 0.5) * 1.1 * inside + (fine[x, y] - 0.5) * 0.42
-            stain = max((1 - math.hypot(x - sx, y - sy) / r for sx, sy, r in stains), default=-1) + (fine[y, x] - 0.5) * 0.9
-            out[x, y] = shade_of(SLIME if stain > 0.3 else WET, wet)
+            out[x, y] = shade_of(WET, 0.5 + (soft(x, y) - 0.5) * 0.45 * inside + (fine[x, y] - 0.5) * 0.75)
     return out
 
 
@@ -160,7 +154,7 @@ def blades(seed, count, tones, low, high, bend, floor=15):
     return out
 
 
-STRAW = [(206, 184, 116), (188, 162, 96), (170, 142, 82)]
+STRAW = [(188, 172, 126), (170, 152, 108), (150, 132, 94)]
 GREY = [(138, 122, 98), (120, 104, 82), (152, 138, 112)]
 
 

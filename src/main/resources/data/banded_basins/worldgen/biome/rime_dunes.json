@@ -1,6 +1,7 @@
 {
   "has_precipitation": true,
   "temperature": 0.0,
+  "temperature_modifier": "frozen",
   "downfall": 0.8,
   "attributes": {
     "minecraft:visual/fog_color": "#c9d8e6",
@@ -110,12 +111,6 @@
         "weight": 6,
         "minCount": 2,
         "maxCount": 3
-      },
-      {
-        "type": "minecraft:polar_bear",
-        "weight": 1,
-        "minCount": 1,
-        "maxCount": 2
       }
     ],
     "ambient": [],

@@ -10,7 +10,7 @@
   },
   "effects": {
     "water_color": "#3e8fc2",
-    "grass_color": "#c9c08a",
+    "grass_color": "#e8d8a0",
     "foliage_color": "#6f7f35"
   },
   "carvers": [],
@@ -54,8 +54,10 @@
     [],
     [],
     [
+      "banded_basins:pale_grass",
       "banded_basins:dead_bush",
-      "banded_basins:waterside_cane"
+      "banded_basins:waterside_cane",
+      "banded_basins:cactus"
     ],
     []
   ],

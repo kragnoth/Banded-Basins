@@ -39,8 +39,10 @@
           0
         ],
         "blocks": [
-          "minecraft:packed_mud",
-          "minecraft:coarse_dirt"
+          "minecraft:grass_block",
+          "minecraft:coarse_dirt",
+          "minecraft:rooted_dirt",
+          "minecraft:snow_block"
         ]
       }
     },

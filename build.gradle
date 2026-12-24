@@ -39,6 +39,8 @@ neoForge {
             jvmArgument '-Xmx2G'
             systemProperty 'basins.seed', providers.gradleProperty('seed').getOrElse('4242')
             systemProperty 'basins.chunks', providers.gradleProperty('chunks').getOrElse('20')
+            systemProperty 'basins.survey', providers.gradleProperty('survey').getOrElse('0')
+            systemProperty 'basins.views', providers.gradleProperty('views').getOrElse('')
             systemProperty 'basins.at', providers.gradleProperty('at').getOrElse('auto')
         }
     }

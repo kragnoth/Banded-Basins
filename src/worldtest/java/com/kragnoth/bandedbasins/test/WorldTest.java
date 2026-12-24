@@ -50,6 +50,16 @@ public final class WorldTest {
             Files.createDirectories(out);
             ServerLevel level = e.getServer().overworld();
             BlockTest.run(level);
+            int plots = Integer.getInteger("basins.survey", 0);
+            String views = System.getProperty("basins.views", "");
+            if (plots > 0 || !views.isEmpty()) {
+                Survey.spawns(level, 100);
+                if (plots > 0) Survey.run(level, out, plots);
+                if (!views.isEmpty()) Survey.views(level, out, views);
+                System.out.println("WORLDTEST done");
+                System.out.flush();
+                Runtime.getRuntime().halt(0);
+            }
             if (System.getenv("NO_OVERVIEW") == null) overview(level, out);
             area(level, out);
             BlockTest.growth(level);

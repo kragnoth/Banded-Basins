@@ -13,7 +13,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -43,7 +43,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -72,7 +72,7 @@
               "biome": "banded_basins:basin_deep",
               "parameters": {
                 "temperature": [
-                  -0.17,
+                  -0.51,
                   2.0
                 ],
                 "humidity": [
@@ -102,7 +102,7 @@
               "biome": "banded_basins:basin_shallows",
               "parameters": {
                 "temperature": [
-                  -0.17,
+                  -0.51,
                   2.0
                 ],
                 "humidity": [
@@ -133,7 +133,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -162,8 +162,8 @@
               "biome": "banded_basins:basin_river",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -192,7 +192,7 @@
               "biome": "banded_basins:rust_river",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -222,7 +222,7 @@
               "biome": "banded_basins:rust_river",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -252,7 +252,7 @@
               "biome": "banded_basins:blighted_waste",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -283,7 +283,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -313,7 +313,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -343,7 +343,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -0.22,
@@ -373,7 +373,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -0.02,
@@ -403,7 +403,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   0.26,
@@ -432,8 +432,8 @@
               "biome": "banded_basins:banded_highlands",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -462,8 +462,8 @@
               "biome": "banded_basins:cream_dunes",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -492,8 +492,8 @@
               "biome": "banded_basins:sage_steppe",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   -0.22,
@@ -522,8 +522,8 @@
               "biome": "banded_basins:tan_basin",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   -0.02,
@@ -552,8 +552,8 @@
               "biome": "banded_basins:umber_fen",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   0.26,
@@ -582,7 +582,7 @@
               "biome": "banded_basins:rust_highlands",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -612,7 +612,7 @@
               "biome": "banded_basins:ember_flats",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -642,7 +642,7 @@
               "biome": "banded_basins:rust_basin",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -672,7 +672,7 @@
               "biome": "banded_basins:scarlet_fen",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -703,7 +703,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -733,7 +733,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -763,7 +763,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -0.22,
@@ -793,7 +793,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   -0.02,
@@ -823,7 +823,7 @@
               "parameters": {
                 "temperature": [
                   -2.0,
-                  -0.17
+                  -0.51
                 ],
                 "humidity": [
                   0.26,
@@ -852,8 +852,8 @@
               "biome": "banded_basins:banded_highlands",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -882,8 +882,8 @@
               "biome": "banded_basins:cream_dunes",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   -2.0,
@@ -912,8 +912,8 @@
               "biome": "banded_basins:sage_steppe",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   -0.22,
@@ -942,8 +942,8 @@
               "biome": "banded_basins:tan_basin",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   -0.02,
@@ -972,8 +972,8 @@
               "biome": "banded_basins:umber_fen",
               "parameters": {
                 "temperature": [
-                  -0.17,
-                  0.17
+                  -0.51,
+                  0.51
                 ],
                 "humidity": [
                   0.26,
@@ -1002,7 +1002,7 @@
               "biome": "banded_basins:rust_highlands",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -1032,7 +1032,7 @@
               "biome": "banded_basins:ember_flats",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -1062,7 +1062,7 @@
               "biome": "banded_basins:rust_basin",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [
@@ -1092,7 +1092,7 @@
               "biome": "banded_basins:scarlet_fen",
               "parameters": {
                 "temperature": [
-                  0.17,
+                  0.51,
                   2.0
                 ],
                 "humidity": [

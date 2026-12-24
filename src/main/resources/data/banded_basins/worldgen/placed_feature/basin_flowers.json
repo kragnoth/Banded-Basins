@@ -51,6 +51,7 @@
               0
             ],
             "blocks": [
+              "minecraft:grass_block",
               "minecraft:coarse_dirt"
             ]
           }

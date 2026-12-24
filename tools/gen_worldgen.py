@@ -36,6 +36,8 @@ NOISES = {
     "channel": (-6, [1.0, 0.5]),                 # shallow channels wind through the fen where this crosses zero
     "pool": (-6, [1.0, 0.6]),                    # green ponds lie in its high spots, in the waste only
     "patch": (-6, [1.0, 0.6, 0.2]),              # colour patches
+    "soil": (-5, [1.0, 0.9, 0.5]),               # patches of ground some 15 blocks across, with ragged edges
+    "scuff": (-4, [1.0, 0.8, 0.4]),              # smaller patches inside those, so they never form rings
 }
 
 # --- Thresholds shared by terrain and biomes, so colour borders sit exactly on terrain borders ---------------
@@ -45,10 +47,12 @@ CLIFF = 0.16
 RIVER = 0.045
 # Climate. Temperature changes smoothly, so frozen and hot land always have temperate land between them.
 COLD, HOT = -0.17, 0.17
+# The game sees temperature this much stronger. Biomes stay where they are, but starting a player in frozen or red land costs it more than a longer way.
+HEAT = 3.0
 # Wetness, dry to wet: dunes below DUNE, steppe up to STEPPE, basin up to FEN, then fen.
 DUNE, STEPPE, FEN = -0.22, -0.02, 0.26
 # The shore of a pond, from the outside in: pale crust, bare earth, coarse dirt, then mud down to the water.
-SHORE = (0.20, 0.27, 0.33, 0.39)
+SHORE = (0.10, 0.19, 0.28, 0.39)
 
 
 def f(kind, **kw): return {"type": f"minecraft:{kind}", **kw}
@@ -95,7 +99,7 @@ def router():
     zero = 0.0
     return {
         "barrier": zero, "fluid_level_floodedness": zero, "fluid_level_spread": zero, "lava": zero,
-        "temperature": ref("temperature"), "vegetation": ref("wetness"), "continents": ref("land"),
+        "temperature": mul(HEAT, ref("temperature")), "vegetation": ref("wetness"), "continents": ref("land"),
         "erosion": ref("uplift"), "ridges": ref("river"),
         "depth": mul(0.0625, above),
         # Where the ground roughly is: surface rules and the water table use it.
@@ -118,6 +122,8 @@ def floor(offset=0, deep=False): return f("stone_depth", offset=offset, add_surf
 def above_y(y): return f("y_above", anchor={"absolute": y}, surface_depth_multiplier=0, add_stone_depth=False)
 def pool(a): return f("noise_threshold", noise=f"{ID}:pool", min_threshold=a, max_threshold=9.0)
 def patch(a, b): return f("noise_threshold", noise=f"{ID}:patch", min_threshold=a, max_threshold=b)
+def soil(a, b): return f("noise_threshold", noise=f"{ID}:soil", min_threshold=a, max_threshold=b)
+def scuff(a, b): return f("noise_threshold", noise=f"{ID}:scuff", min_threshold=a, max_threshold=b)
 DRY = f("water", offset=0, surface_depth_multiplier=0, add_stone_depth=False)
 # One row per climate, one column per wetness: dunes, steppe, basin, fen, highlands.
 FROZEN = ("rime_dunes", "frost_steppe", "frozen_basin", "frozen_fen", "rime_highlands")
@@ -132,15 +138,32 @@ WATER = RIVERS + SHALLOWS + DEEP
 COLD_ONES = FROZEN + ("frozen_river", "frozen_shallows", "frozen_deep")
 
 
+def on_terraces(rule):
+    """Only on the three flat steps of the highlands (see "highland"), so nothing sticks to the cliffs between them."""
+    under = lambda y: f("not", invert=above_y(y))
+    return seq(when(above_y(148), rule), when(above_y(124), when(under(134), rule)), when(above_y(96), when(under(106), rule)))
+
+
 def surface():
+    # No ground is one block to the horizon: each biome lays three to five related blocks in patches, with smaller ones inside.
+    # About a third of the land lies above 0.15 in any of these noises, a fifth above 0.25 and a tenth above 0.4.
     top = seq(
-        when(biome("tan_basin"), seq(when(patch(0.42, 9.0), block("coarse_dirt")), block("packed_mud"))),
-        when(biome("ember_flats"), seq(when(patch(0.5, 9.0), block("terracotta")), block("red_sand"))),
-        when(biome("cream_dunes"), block("sand")),
-        # Sand shows through the grass in blobs.
-        when(biome("sage_steppe"), seq(when(patch(0.38, 9.0), block("sand")), block("grass_block", snowy="false"))),
+        when(biome("tan_basin"), seq(
+            # Straw-coloured grass, and bare earth between.
+            when(soil(0.0, 9.0), seq(when(scuff(0.3, 9.0), block("packed_mud")), when(scuff(-9.0, -0.1), block("rooted_dirt")), block("coarse_dirt"))),
+            when(scuff(0.42, 9.0), block("coarse_dirt")), block("grass_block", snowy="false"))),
+        when(biome("ember_flats"), seq(
+            when(soil(0.2, 9.0), block("terracotta")), when(soil(-9.0, -0.2), block("orange_terracotta")),
+            when(scuff(0.38, 9.0), block("coarse_dirt")), block("red_sand"))),
+        when(biome("cream_dunes"), seq(
+            # Bare rock where the wind has taken the sand, and a little dune grass in the hollows.
+            when(soil(-9.0, -0.25), block("sandstone")),
+            when(soil(0.27, 9.0), seq(when(scuff(0.1, 9.0), block("coarse_dirt")), block("grass_block", snowy="false"))), block("sand"))),
+        # Sand and bare earth show through the grass.
+        when(biome("sage_steppe"), seq(when(soil(0.22, 9.0), block("sand")), when(scuff(0.25, 9.0), block("coarse_dirt")), block("grass_block", snowy="false"))),
         when(biome("banded_highlands"), seq(
             when(f("steep"), f("bandlands")),
+            on_terraces(when(soil(0.2, 9.0), block("coarse_dirt"))),
             # Large plain patches on the terraces; everywhere else the stripes show through.
             when(patch(0.45, 9.0), block("yellow_terracotta")),
             when(patch(-9.0, -0.45), block("brown_terracotta")),
@@ -152,20 +175,33 @@ def surface():
             when(patch(-0.1, 0.35), block("red_terracotta")), f("bandlands"))),
         when(biome("rime_highlands"), seq(
             when(f("steep"), f("bandlands")),
-            when(patch(0.45, 9.0), block("packed_ice")), when(patch(-9.0, -0.5), block("gravel")), block("snow_block"))),
-        when(biome("rust_basin"), seq(when(patch(0.42, 9.0), block("coarse_dirt")), when(patch(-9.0, -0.5), block("granite")),
-                                      when(patch(-0.2, 0.15), block("red_terracotta")), block("terracotta"))),
-        when(biome("rime_dunes"), seq(when(patch(0.52, 9.0), block("packed_ice")), when(patch(-9.0, -0.6), block("sand")), block("snow_block"))),
-        when(biome("frost_steppe"), seq(when(patch(0.45, 9.0), block("gravel")), when(patch(-9.0, -0.55), block("coarse_dirt")), block("grass_block", snowy="false"))),
-        when(biome("frozen_basin"), seq(when(patch(0.42, 9.0), block("coarse_dirt")), when(patch(-9.0, -0.5), block("gravel")), block("packed_mud"))),
+            # High up nothing thaws, and only ice stays free of snow.
+            on_terraces(when(soil(-9.0, -0.24), block("packed_ice"))), when(patch(-9.0, -0.2), block("gravel")),
+            when(soil(0.2, 9.0), f("bandlands")), block("snow_block"))),
+        when(biome("rust_basin"), seq(
+            when(soil(0.22, 9.0), block("coarse_dirt")), when(soil(-9.0, -0.33), block("granite")),
+            when(scuff(-9.0, 0.0), block("red_terracotta")), block("terracotta"))),
+        # The snow on top thaws in patches (see make_biome), so what lies under it is seen too. Drifts of snow blocks stay lying there.
+        when(biome("rime_dunes"), seq(when(scuff(0.42, 9.0), block("packed_ice")), when(soil(0.1, 9.0), block("sand")), when(soil(-9.0, -0.36), block("gravel")), block("snow_block"))),
+        when(biome("frost_steppe"), seq(
+            when(soil(0.18, 9.0), block("snow_block")), when(soil(-9.0, -0.33), block("gravel")),
+            when(scuff(0.25, 9.0), block("coarse_dirt")), block("grass_block", snowy="false"))),
+        when(biome("frozen_basin"), seq(
+            when(soil(0.15, 9.0), block("snow_block")),
+            when(soil(-9.0, -0.12), seq(when(scuff(0.25, 9.0), block("gravel")), when(scuff(-9.0, -0.2), block("rooted_dirt")), block("coarse_dirt"))),
+            block("grass_block", snowy="false"))),
+        when(biome("frozen_fen"), when(soil(0.25, 9.0), block("snow_block"))),
         when(biome(*FENS), seq(
-            when(patch(0.5, 9.0), block("podzol", snowy="false")), when(patch(0.34, 0.5), block("coarse_dirt")),
-            when(patch(-0.12, 0.0), block("mud")), when(patch(-9.0, -0.55), block("packed_mud")),
+            # Mud in winding strips, leaf litter and bare earth in patches.
+            when(patch(-0.12, 0.0), block("mud")), when(soil(0.24, 9.0), block("podzol", snowy="false")),
+            when(soil(-9.0, -0.3), block("coarse_dirt")),
             block("grass_block", snowy="false"))),
         when(biome("blighted_waste"), seq(
             when(f("not", invert=above_y(SEA + 1)), block(ref("blighted_mud"))),
-            when(pool(SHORE[3]), block(ref("blighted_mud"))), when(pool(SHORE[2]), block("coarse_dirt")),
-            when(pool(SHORE[1]), block(ref("waste_soil"))), when(pool(SHORE[0]), block(ref("crusted_waste_soil"))),
+            when(pool(SHORE[3]), block(ref("blighted_mud"))), when(pool(SHORE[2]), seq(when(scuff(0.12, 9.0), block(ref("blighted_mud"))), block("coarse_dirt"))),
+            # The bands reach into each other in tongues, so no ring shows round a pond.
+            when(pool(SHORE[1]), seq(when(scuff(0.16, 9.0), block("coarse_dirt")), block(ref("waste_soil")))),
+            when(pool(SHORE[0]), seq(when(scuff(0.16, 9.0), block(ref("waste_soil"))), block(ref("crusted_waste_soil")))),
             when(patch(0.38, 9.0), block(ref("crusted_waste_soil"))), when(patch(-9.0, -0.55), block("coarse_dirt")),
             when(patch(-0.55, -0.38), block(ref("waste_soil"))), block(ref("cracked_waste_soil")))),
         when(biome(*RIVERS), seq(when(patch(0.3, 9.0), block("granite")), when(patch(-0.1, 0.3), block("gravel")),
@@ -176,8 +212,7 @@ def surface():
               when(biome("blighted_waste"), seq(when(patch(0.5, 9.0), block("clay")), block(ref("blighted_mud")))),
               when(biome(*RIVERS), seq(when(patch(0.3, 9.0), block("clay")), block("gravel"))), block("sand"))
     under = seq(
-        when(biome("tan_basin", "frozen_basin"), block("packed_mud")),
-        when(biome("sage_steppe", "frost_steppe", *FENS), block("dirt")),
+        when(biome("tan_basin", "frozen_basin", "sage_steppe", "frost_steppe", *FENS), block("dirt")),
         when(biome("rust_basin"), block("terracotta")),
         when(biome("ember_flats"), block("red_sandstone")),
         when(biome("blighted_waste"), block(ref("waste_soil"))),
@@ -206,15 +241,20 @@ def colour(rgb): return f"#{rgb:06x}"
 def named(n): return n if ":" in n else f"{ID}:{n}"
 
 
-def make_biome(name, temperature, sky, grass, rocks, plants, animals, ores_extra=(), drowned=0, swimmers=(), fish=(), rain=False, water=0x3E8FC2, water_fog=0x0A2A3D, fog=0xD9C7A8, foliage=0x6F7F35, monsters=None, cold=False):
+def make_biome(name, temperature, sky, grass, rocks, plants, animals, ores_extra=(), drowned=0, swimmers=(), fish=(), rain=False, water=0x3E8FC2, water_fog=0x0A2A3D, fog=0xD9C7A8, foliage=0x6F7F35, monsters=None, cold=False, thaw=False, haze=False):
     # Cold land is snowed over, and its open water frozen, as the very last step.
     rain = rain or cold
     def spawn(kind, weight, lo_, hi): return {"type": f"minecraft:{kind}", "weight": weight, "minCount": lo_, "maxCount": hi}
     data("worldgen/biome", name, {
-        "has_precipitation": rain, "temperature": temperature, "downfall": 0.8 if rain else 0.0,
+        "has_precipitation": rain, "temperature": temperature,
+        # The game's own frozen oceans use this too: snow and ice stay away from wide patches, so the ground shows.
+        **({"temperature_modifier": "frozen"} if thaw else {}), "downfall": 0.8 if rain else 0.0,
         "attributes": {
             "minecraft:visual/fog_color": colour(fog), "minecraft:visual/sky_color": colour(sky),
-            "minecraft:visual/water_fog_color": colour(water_fog), "minecraft:gameplay/snow_golem_melts": not cold},
+            "minecraft:visual/water_fog_color": colour(water_fog), "minecraft:gameplay/snow_golem_melts": not cold,
+            # Dust in the air, and a haze that closes in at about 300 blocks.
+            **({"minecraft:visual/ambient_particles": [{"particle": {"type": "minecraft:white_ash"}, "probability": 0.004}],
+                **{f"minecraft:visual/{k}_end_distance": {"modifier": "multiply", "argument": 0.3} for k in ("fog", "sky_fog", "cloud_fog")}} if haze else {})},
         "effects": {"water_color": colour(water), "grass_color": colour(grass), "foliage_color": colour(foliage)},
         "carvers": [],
         "features": [[], [], [named(r) for r in rocks], [], [], [],
@@ -230,48 +270,48 @@ def make_biome(name, temperature, sky, grass, rocks, plants, animals, ores_extra
 
 def biomes():
     # Plant and rock names are listed in one fixed order everywhere, or the game reports a feature order cycle.
-    make_biome("tan_basin", 1.6, 0x79B4F2, 0xC8BC6E, ["boulder_dome"], ["basin_trees", "basin_shrubs", "pale_grass", "basin_flowers", "dead_bush", "waterside_cane"],
-               [("armadillo", 8, 2, 3), ("goat", 3, 1, 3), ("rabbit", 6, 2, 3)])
+    make_biome("tan_basin", 1.6, 0x79B4F2, 0xDDBB80, ["boulder_dome"], ["basin_trees", "basin_shrubs", "pale_grass", "basin_flowers", "dead_bush", "waterside_cane"],
+               [("sheep", 10, 2, 4), ("cow", 8, 2, 4), ("chicken", 8, 2, 4), ("pig", 5, 2, 3), ("armadillo", 6, 2, 3), ("goat", 3, 1, 3), ("rabbit", 6, 2, 3)])
     make_biome("ember_flats", 2.0, 0x7CB2F0, 0xC0A060, ["spire_cluster", "boulder_dome"], ["dead_bush", "waterside_cane", "cactus"],
                [("armadillo", 6, 1, 2), ("rabbit", 4, 2, 3)])
-    make_biome("cream_dunes", 2.0, 0x8ABDF5, 0xC9C08A, ["lava_crater", "boulder_dome"], ["dead_bush", "waterside_cane"],
+    make_biome("cream_dunes", 2.0, 0x8ABDF5, 0xE8D8A0, ["lava_crater", "boulder_dome"], ["pale_grass", "dead_bush", "waterside_cane", "cactus"],
                [("rabbit", 4, 2, 3)])
-    make_biome("sage_steppe", 1.4, 0x86B8EE, 0x8C8B62, ["boulder_dome"], ["steppe_shrubs", "steppe_grass", "dead_bush", "waterside_cane"],
-               [("rabbit", 8, 2, 3), ("sheep", 6, 2, 4), ("horse", 3, 2, 5)])
+    make_biome("sage_steppe", 1.4, 0x86B8EE, 0x8C8B62, ["boulder_dome"], ["steppe_shrubs", "steppe_grass", "dead_bush", "waterside_cane", "cactus"],
+               [("rabbit", 8, 2, 3), ("sheep", 6, 2, 4), ("cow", 4, 2, 4), ("horse", 3, 2, 5)])
     make_biome("banded_highlands", 1.8, 0x79B0EE, 0xB0A860, ["gorge_falls"], ["highland_shrubs", "dead_bush"],
                [("goat", 6, 1, 3), ("armadillo", 3, 1, 2)], ["minecraft:ore_gold_extra"])
     make_biome("umber_fen", 0.9, 0x8FB2D8, 0x8C7F4C, ["boulder_dome"],
                ["fen_trees", "fen_giants", "fen_grass", "fen_tall_grass", "fen_ferns", "fen_berries", "fen_mushrooms", "fen_bushes",
                 "fen_reeds", "minecraft:patch_waterlily", "minecraft:seagrass_river"],
-               [("frog", 10, 2, 5), ("rabbit", 4, 2, 3)], ["minecraft:disk_clay"], drowned=20, rain=True, water=0x5F7566)
+               [("frog", 10, 2, 5), ("rabbit", 4, 2, 3), ("pig", 5, 2, 4), ("chicken", 5, 2, 4)], ["minecraft:disk_clay"], drowned=20, rain=True, water=0x5F7566)
     make_biome("blighted_waste", 1.6, 0xA3A08A, 0x9C8A58, ["boulder_dome"],
-               ["waste_trees", "dried_grass", "dead_grass", "tall_dead_grass", "withered_flowers", "dead_bush"], [("rabbit", 1, 1, 2)],
-               water=0x6F9A1F, water_fog=0x2C3A0A, fog=0xB3A98A, foliage=0x8A7648,
+               ["waste_spruce_stand", "waste_mixed_stand", "waste_acacia_stand", "dried_grass", "dead_grass", "tall_dead_grass", "withered_flowers", "fallen_twigs", "dead_bush"], [("rabbit", 1, 1, 2)], haze=True,
+               water=0x66752E, water_fog=0x2A300E, fog=0xB3A98A, foliage=0x8A7648,
                monsters=[("husk", 90, 2, 4), ("skeleton", 50, 1, 2), ("spider", 50, 1, 2), ("creeper", 40, 1, 2), ("enderman", 5, 1, 1), ("witch", 5, 1, 1)])
     beds = ["minecraft:disk_sand", "minecraft:disk_clay", "minecraft:disk_gravel"]
     geode = ["minecraft:amethyst_geode"]
     # The red side
     make_biome("rust_basin", 1.9, 0xE0A884, 0xB98A4A, ["boulder_dome"], ["rust_trees", "rust_shrubs", "pale_grass", "dead_bush", "waterside_cane"],
-               [("armadillo", 8, 2, 3), ("rabbit", 5, 2, 3)], water=0x6B2430, water_fog=0x260A10, fog=0xE2B492, foliage=0x8F5A2C)
+               [("armadillo", 8, 2, 3), ("rabbit", 5, 2, 3)], water=0x74301F, water_fog=0x280E08, fog=0xE2B492, foliage=0x8F5A2C)
     make_biome("scarlet_fen", 1.2, 0xD8A08C, 0x9A4434, ["boulder_dome"],
                ["fen_trees", "fen_giants", "fen_grass", "fen_tall_grass", "fen_ferns", "fen_berries", "fen_mushrooms", "fen_bushes",
                 "fen_reeds", "minecraft:patch_waterlily", "minecraft:seagrass_river"],
                [("frog", 10, 2, 5), ("rabbit", 4, 2, 3)], ["minecraft:disk_clay"], drowned=20, rain=True, water=0x54202E, water_fog=0x1E080E, fog=0xD9AA98, foliage=0xA5301F)
     make_biome("rust_highlands", 1.9, 0xDE9F78, 0xB07A48, ["gorge_falls"], ["highland_shrubs", "dead_bush"],
-               [("goat", 5, 1, 3), ("armadillo", 4, 1, 2)], ["minecraft:ore_gold_extra"], water=0x6B2430, water_fog=0x260A10, fog=0xE2B492, foliage=0x8F5A2C)
+               [("goat", 5, 1, 3), ("armadillo", 4, 1, 2)], ["minecraft:ore_gold_extra"], water=0x74301F, water_fog=0x280E08, fog=0xE2B492, foliage=0x8F5A2C)
     make_biome("rust_river", 1.9, 0xE0A884, 0xB98A4A, geode, ["waterside_cane", "minecraft:seagrass_river"], [], beds,
-               drowned=100, swimmers=[("squid", 2, 1, 4)], fish=[("salmon", 5, 1, 5)], water=0x6B2430, water_fog=0x260A10, fog=0xE2B492)
+               drowned=100, swimmers=[("squid", 2, 1, 4)], fish=[("salmon", 5, 1, 5)], water=0x74301F, water_fog=0x280E08, fog=0xE2B492)
     # The frozen side
     ice = dict(cold=True, water=0x3D57D6, water_fog=0x0B1440, fog=0xC9D8E6, foliage=0x5F7F62,
                monsters=[("stray", 90, 2, 4), ("skeleton", 20, 1, 2), ("zombie", 60, 2, 4), ("spider", 60, 2, 3), ("creeper", 80, 2, 3), ("enderman", 10, 1, 2), ("witch", 5, 1, 1)])
-    make_biome("rime_dunes", 0.0, 0xB8D4F5, 0x9DB59A, ["boulder_dome", "ice_spikes"], [], [("rabbit", 6, 2, 3), ("polar_bear", 1, 1, 2)], **ice)
+    make_biome("rime_dunes", 0.0, 0xB8D4F5, 0x9DB59A, ["boulder_dome", "ice_spikes"], [], [("rabbit", 6, 2, 3)], thaw=True, **ice)
     make_biome("frost_steppe", 0.0, 0xAFCBEA, 0x8FA57F, ["boulder_dome"], ["steppe_spruces", "steppe_grass", "fen_berries"],
-               [("rabbit", 6, 2, 3), ("sheep", 6, 2, 4), ("fox", 4, 1, 3)], **ice)
+               [("rabbit", 6, 2, 3), ("sheep", 6, 2, 4), ("fox", 4, 1, 3)], thaw=True, **ice)
     make_biome("frozen_basin", 0.0, 0xA9C8EC, 0x8FA57F, ["boulder_dome"], ["basin_spruces", "pale_grass"],
-               [("goat", 4, 1, 3), ("rabbit", 6, 2, 3), ("wolf", 3, 2, 4)], **ice)
+               [("goat", 4, 1, 3), ("rabbit", 6, 2, 3), ("wolf", 3, 2, 4)], thaw=True, **ice)
     make_biome("frozen_fen", 0.0, 0xA8BCCB, 0x7F8F6A, ["boulder_dome"], ["fen_spruces", "fen_snags", "fen_grass", "fen_ferns", "fen_mushrooms"],
-               [("rabbit", 5, 2, 3), ("fox", 4, 1, 3)], ["minecraft:disk_clay"], **{**ice, "water": 0x4A6A78, "water_fog": 0x14242A})
-    make_biome("rime_highlands", 0.0, 0xA9C8EC, 0x8FA57F, [], ["highland_spruces"], [("goat", 8, 1, 3)], ["minecraft:ore_gold_extra"], **ice)
+               [("rabbit", 5, 2, 3), ("fox", 4, 1, 3)], ["minecraft:disk_clay"], thaw=True, **{**ice, "water": 0x4A6A78, "water_fog": 0x14242A})
+    make_biome("rime_highlands", 0.0, 0xA9C8EC, 0x8FA57F, [], ["highland_spruces"], [("goat", 8, 1, 3)], ["minecraft:ore_gold_extra"], thaw=True, **ice)
     cold_water = {k: v for k, v in ice.items() if k != "monsters"}
     make_biome("frozen_river", 0.0, 0xA9C8EC, 0x8FA57F, geode, ["minecraft:seagrass_river"], [], beds,
                drowned=100, swimmers=[("squid", 2, 1, 4)], fish=[("salmon", 5, 1, 5)], **cold_water)
@@ -293,8 +333,8 @@ def climate():
     def put(b, t=ANY, h=ANY, c=ANY, e=ANY, w=ANY):
         out.append({"biome": b if ":" in b else f"{ID}:{b}", "parameters": {
             "temperature": t, "humidity": h, "continentalness": c, "erosion": e, "weirdness": w, "depth": ANY, "offset": 0.0}})
-    cold, mild, hot = [-2.0, COLD], [COLD, HOT], [HOT, 2.0]
-    for t, shallows, deep in ((cold, "frozen_shallows", "frozen_deep"), ([COLD, 2.0], "basin_shallows", "basin_deep")):
+    cold, mild, hot = [-2.0, COLD * HEAT], [COLD * HEAT, HOT * HEAT], [HOT * HEAT, 2.0]
+    for t, shallows, deep in ((cold, "frozen_shallows", "frozen_deep"), ([COLD * HEAT, 2.0], "basin_shallows", "basin_deep")):
         put(deep, t=t, c=[-2.0, OCEAN - 0.12])
         put(shallows, t=t, c=[OCEAN - 0.12, OCEAN + 0.02])
     land, low, high = [OCEAN + 0.02, 2.0], [-2.0, CLIFF], [CLIFF, 2.0]
@@ -378,7 +418,7 @@ def features():
         "min_height": 18, "max_height": 32,
         "palette": {"stone": stone, "ore": entries(iron_ore=5, copper_ore=5, coal_ore=5, gold_ore=1)}}})
     data("worldgen/configured_feature", "boulder_dome", {"type": f"{ID}:boulder_dome", "config": {"palette": {
-        "crust": entries(granite=4, packed_mud=3, brown_terracotta=2), "stone": stone,
+        "crust": entries(granite=4, dripstone_block=3, brown_terracotta=2), "stone": stone,
         # One is picked per boulder, so a find is worth marking on the map.
         "ore": entries(iron_ore=5, copper_ore=5, coal_ore=4, gold_ore=2, redstone_ore=2, lapis_ore=1)}}})
     placed("spire_cluster", ref("spire_cluster"), rare(20), SQUARE, on("OCEAN_FLOOR_WG"), BIOME)
@@ -408,47 +448,53 @@ def features():
     fen = ("grass_block", "podzol", "coarse_dirt")
     placed("fen_trees", ref("fen_trees"), rare(3), SQUARE, count(span(2, 5)), spread(7), on("OCEAN_FLOOR"), dry_ground(*fen), BIOME)
     placed("fen_giants", ref("fen_giants"), rare(9), SQUARE, count(span(1, 3)), spread(6), on("OCEAN_FLOOR"), dry_ground("grass_block", "podzol"), BIOME)
-    basin = ("packed_mud", "coarse_dirt")
+    basin = ("grass_block", "coarse_dirt", "rooted_dirt", "packed_mud")
     # One clump every few chunks, then several trees close together: bare ground stays the norm.
     placed("basin_trees", ref("basin_tree"), rare(7), SQUARE, count(span(5, 10)), spread(7), on("OCEAN_FLOOR"), dry_ground(*basin), BIOME)
     placed("basin_shrubs", ref("shrub"), rare(5), SQUARE, count(span(2, 5)), spread(6), on("OCEAN_FLOOR"), dry_ground(*basin), BIOME)
-    placed("steppe_shrubs", ref("shrub"), rare(2), SQUARE, count(span(1, 4)), spread(7), on("OCEAN_FLOOR"), dry_ground("grass_block"), BIOME)
+    placed("steppe_shrubs", ref("shrub"), rare(2), SQUARE, count(span(1, 4)), spread(7), on("OCEAN_FLOOR"), dry_ground("grass_block", "coarse_dirt"), BIOME)
     placed("highland_shrubs", ref("shrub"), rare(3), SQUARE, count(span(1, 4)), spread(6), on("OCEAN_FLOOR"),
-           dry_ground("terracotta", "brown_terracotta", "yellow_terracotta", "red_terracotta"), BIOME)
+           dry_ground("coarse_dirt", "terracotta", "brown_terracotta", "yellow_terracotta", "red_terracotta"), BIOME)
 
     surface = (SQUARE, on("WORLD_SURFACE_WG"), BIOME)
-    tuft("pale_grass", simple("short_grass"), ["coarse_dirt"], 64, 6, count(3), *surface)
+    tuft("pale_grass", simple("short_grass"), ["grass_block", "coarse_dirt"], 64, 6, count(3), *surface)
     tuft("steppe_grass", simple("short_grass"), ["grass_block"], 40, 7, count(2), *surface)
-    tuft("basin_flowers", simple("allium"), ["coarse_dirt"], 20, 4, rare(3), *surface)
-    tuft("dead_bush", simple("dead_bush"), ["packed_mud", "coarse_dirt", "grass_block", "red_sand", "sand", "terracotta", "red_terracotta", "brown_terracotta", "yellow_terracotta", *WASTE_GROUND[:3]], 6, 7, *surface)
+    tuft("basin_flowers", simple("allium"), ["grass_block", "coarse_dirt"], 20, 4, rare(3), *surface)
+    tuft("dead_bush", simple("dead_bush"), ["packed_mud", "coarse_dirt", "rooted_dirt", "grass_block", "red_sand", "sand", "terracotta", "orange_terracotta", "red_terracotta", "brown_terracotta", "yellow_terracotta", *WASTE_GROUND[:3]], 6, 7, *surface)
     beside_water = f("any_of", predicates=[f("matching_fluids", offset=o, fluids=["minecraft:water", "minecraft:flowing_water"])
                                            for o in ([1, -1, 0], [-1, -1, 0], [0, -1, 1], [0, -1, -1])])
     placed("waterside_cane", "minecraft:sugar_cane", rare(3), SQUARE, on("MOTION_BLOCKING"), BIOME, count(20), scatter(4, 0),
            f("block_predicate_filter", predicate=f("all_of", predicates=[AIR, survives("sugar_cane"), beside_water])))
-    placed("cactus", "minecraft:cactus", rare(5), SQUARE, on("MOTION_BLOCKING"), BIOME, count(10), scatter(7, 3),
+    placed("cactus", "minecraft:cactus", rare(3), SQUARE, on("MOTION_BLOCKING"), BIOME, count(10), scatter(7, 3),
            f("block_predicate_filter", predicate=f("all_of", predicates=[AIR, survives("cactus")])))
     tuft("fen_grass", simple("short_grass"), ["grass_block", "podzol", "coarse_dirt", "mud"], 40, 7, count(3), *surface)
     tuft("fen_tall_grass", simple("tall_grass", half="lower"), ["grass_block", "podzol", "coarse_dirt"], 40, 6, count(2), *surface)
     tuft("fen_ferns", simple("large_fern", half="lower"), ["grass_block", "podzol"], 16, 5, rare(2), *surface)
     tuft("fen_berries", simple("sweet_berry_bush", age="3"), ["grass_block", "podzol"], 8, 4, rare(7), *surface)
     tuft("fen_mushrooms", simple("brown_mushroom"), ["podzol"], 20, 6, rare(2), *surface)
-    tuft("fen_bushes", simple("dead_bush"), ["coarse_dirt", "packed_mud", "mud", "podzol"], 10, 6, rare(1), *surface)
+    tuft("fen_bushes", simple("dead_bush"), ["coarse_dirt", "mud", "podzol"], 10, 6, rare(1), *surface)
     placed("fen_reeds", "minecraft:sugar_cane", count(5), SQUARE, on("MOTION_BLOCKING"), BIOME, count(20), scatter(4, 1),
            f("block_predicate_filter", predicate=f("all_of", predicates=[AIR, survives("sugar_cane"), beside_water])))
 
-    # Few and far between, in loose stands. What stood here once was a mixed wood.
+    # Few and far between, in loose stands.
     dead_tree("oak", 4, 7, 4, 3, 0.4, 0.2)
     dead_tree("spruce", 7, 12, 5, 1, 0.0, 0.25)
     dead_tree("acacia", 4, 7, 3, 3, 0.9, 0.1)
     dead_tree("birch", 5, 8, 3, 2, 0.1, 0.3)
-    data("worldgen/configured_feature", "waste_trees", f("random_selector", config={
-        "features": [{"chance": c, "feature": {"feature": ref(f"dead_{w}"), "placement": []}} for w, c in (("spruce", 0.25), ("acacia", 0.3), ("birch", 0.25))],
-        "default": {"feature": ref("dead_oak"), "placement": []}}))
-    placed("waste_trees", ref("waste_trees"), rare(3), SQUARE, count(span(1, 4)), spread(7), on("OCEAN_FLOOR"), dry_ground(*WASTE_GROUND), BIOME)
-    tuft("dried_grass", simple(ref("dried_grass")), WASTE_GROUND, 40, 6, count(2), *surface)
-    tuft("dead_grass", simple(ref("dead_grass")), WASTE_GROUND + [ref("blighted_mud")], 24, 7, count(2), *surface)
-    tuft("tall_dead_grass", simple(ref("tall_dead_grass"), half="lower"), ["coarse_dirt", ref("waste_soil"), ref("blighted_mud")], 40, 5, count(2), *surface)
+    # Each kind of land grows its own mix, told apart by a slow noise. Oak and birch fill the gap, so spruce and acacia never meet.
+    def when(level, below, above): return {"type": "minecraft:noise_threshold_count", "noise_level": level, "below_noise": below, "above_noise": above}
+    for name, mix, where in (("spruce", (("spruce", 0.6), ("birch", 0.5)), [when(-0.25, 1, 0)]),
+                             ("mixed", (("birch", 0.5),), [when(-0.25, 0, 1), when(0.25, 1, 0)]),
+                             ("acacia", (("acacia", 0.6),), [when(0.25, 0, 1)])):
+        data("worldgen/configured_feature", f"waste_{name}_stand", f("random_selector", config={
+            "features": [{"chance": c, "feature": {"feature": ref(f"dead_{w}"), "placement": []}} for w, c in mix],
+            "default": {"feature": ref("dead_oak"), "placement": []}}))
+        placed(f"waste_{name}_stand", ref(f"waste_{name}_stand"), rare(3), *where, SQUARE, count(span(1, 4)), spread(7), on("OCEAN_FLOOR"), dry_ground(*WASTE_GROUND), BIOME)
+    tuft("dried_grass", simple(ref("dried_grass")), WASTE_GROUND, 40, 6, when(0.0, 1, 3), *surface)
+    tuft("dead_grass", simple(ref("dead_grass")), WASTE_GROUND + [ref("blighted_mud")], 24, 7, when(0.0, 2, 1), *surface)
+    tuft("tall_dead_grass", simple(ref("tall_dead_grass"), half="lower"), ["coarse_dirt", ref("blighted_mud")], 22, 3, rare(2), *surface)
     tuft("withered_flowers", f("weighted_state_provider", entries=[{"data": {"Name": ref(f"withered_{n}")}, "weight": w} for n, w in (("poppy", 2), ("cornflower", 2), ("daisy", 3))]), WASTE_GROUND, 10, 4, rare(2), *surface)
+    tuft("fallen_twigs", simple(ref("dead_twigs"), facing="up"), WASTE_GROUND, 8, 5, rare(3), *surface)
 
 
     # Red side
@@ -459,10 +505,10 @@ def features():
     # Frozen side: the game's own spruces, in loose stands
     def stand(name, often, most, *ground):
         placed(name, "minecraft:spruce", rare(often), SQUARE, count(span(2, most)), spread(7), on("OCEAN_FLOOR"), dry_ground(*ground), BIOME)
-    stand("steppe_spruces", 6, 4, "grass_block")
-    stand("basin_spruces", 6, 7, "packed_mud", "coarse_dirt")
+    stand("steppe_spruces", 6, 4, "grass_block", "snow_block")
+    stand("basin_spruces", 6, 7, "grass_block", "coarse_dirt", "rooted_dirt", "snow_block")
     stand("fen_spruces", 3, 6, "grass_block", "podzol", "coarse_dirt")
-    stand("highland_spruces", 5, 4, "snow_block")
+    stand("highland_spruces", 5, 4, "snow_block", "gravel")
     placed("fen_snags", ref("dead_spruce"), rare(4), SQUARE, count(span(1, 3)), spread(7), on("OCEAN_FLOOR"), dry_ground("grass_block", "podzol", "coarse_dirt"), BIOME)
     placed("ice_spikes", "minecraft:ice_spike", rare(6), SQUARE, on("OCEAN_FLOOR_WG"), BIOME)
 
@@ -478,13 +524,14 @@ def main():
     for name, (first, amps) in NOISES.items():
         data("worldgen/noise", name, {"firstOctave": first, "amplitudes": amps})
     density()
-    spawn = {"temperature": [COLD, HOT], "humidity": [STEPPE, FEN], "continentalness": [0.0, 2.0], "erosion": [-2.0, CLIFF],
-             "weirdness": [RIVER, 2.0], "depth": 0.0, "offset": 0.0}
+    # A player starts in the middle of a Tan Basin, on either side of a river: wood, water, animals and even ground.
+    spawn = [{"temperature": [-0.05 * HEAT, 0.05 * HEAT], "humidity": [0.06, 0.18], "continentalness": [0.0, 2.0], "erosion": [-2.0, 0.05],
+              "weirdness": bank, "depth": 0.0, "offset": 0.0} for bank in ([-2.0, -0.12], [0.12, 2.0])]
     data("worldgen/noise_settings", "basins", {
         "sea_level": SEA, "disable_mob_generation": False, "aquifers_enabled": False, "ore_veins_enabled": False, "legacy_random_source": False,
         "default_block": {"Name": "minecraft:stone"}, "default_fluid": {"Name": "minecraft:water", "Properties": {"level": "0"}},
         "noise": {"min_y": -64, "height": 384, "size_horizontal": 1, "size_vertical": 2},
-        "noise_router": router(), "spawn_target": [spawn], "surface_rule": surface()})
+        "noise_router": router(), "spawn_target": spawn, "surface_rule": surface()})
     biomes()
     features()
     overworld = {"type": "minecraft:overworld", "generator": {"type": "minecraft:noise", "settings": f"{ID}:basins",
@@ -514,6 +561,10 @@ def main():
     tag(ID, "worldgen/biome/is_red", ids(RED))
     for t in ("spawns_snow_foxes", "spawns_white_rabbits", "spawns_cold_variant_frogs"):
         tag("minecraft", f"worldgen/biome/{t}", frozen)
+    # Vanilla only lets these animals stand on grass, sand or snow. None of its own rabbit or goat lands has the blocks added here.
+    tag("minecraft", "block/rabbits_spawnable_on", ["minecraft:red_sand", "#minecraft:badlands_terracotta", f"#{ID}:waste_soils"])
+    tag("minecraft", "block/goats_spawnable_on", ["#minecraft:badlands_terracotta"])
+    tag("minecraft", "worldgen/biome/polar_bears_spawn_on_alternate_blocks", [b for b in seas if b in frozen])
     tag(ID, "worldgen/biome/is_waste", [f"{ID}:blighted_waste"])
     tag(ID, "worldgen/biome/is_fen", [f"{ID}:umber_fen"])
     tag("minecraft", "worldgen/biome/has_structure/ruined_portal_swamp", ids(FENS[:2]))
