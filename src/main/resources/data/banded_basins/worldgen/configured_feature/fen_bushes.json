@@ -35,7 +35,6 @@
                 ],
                 "blocks": [
                   "minecraft:coarse_dirt",
-                  "minecraft:packed_mud",
                   "minecraft:mud",
                   "minecraft:podzol"
                 ]

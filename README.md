@@ -12,6 +12,9 @@ dunes to fen. Temperate land always lies between the frozen and the red regions,
 frost steppe, an icy basin and fen, white highlands and iced rivers and seas. Red regions have a rust basin, a scarlet fen, rust highlands and
 dark red rivers, next to the ember flats and the blighted waste.
 
+No ground is one block to the horizon: each biome lays a few related blocks in patches. Snow thaws in places, so frozen land shows grass, gravel
+and sand between the drifts.
+
 **Blighted Waste**, a dead land of cracked soil, green ponds and bare trees, brings its own blocks: four soils, dried and dead grass, withered
 flowers, twigs, and dead oak, spruce, acacia and birch. The dead bark is the game's own bark, dried out while the game loads, so no Minecraft
 picture is stored here. A resource pack that changes the bark colours will show its own colours instead.
@@ -19,6 +22,7 @@ picture is stored here. A resource pack that changes the bark colours will show 
 - **Use it:** choose Basins as the world type when creating a world. Existing worlds are not changed.
 - **Change it:** edit `tools/gen_worldgen.py` (land) or `tools/gen_blocks.py` (blocks and their pictures), then run `tools/gen_worldgen.py`. It overwrites the generated files.
 - **Check it without the game:** `tools/worldtest.sh [chunks] [x,z] [seed]`
+- **See what a player finds in each biome:** `tools/survey.sh [plots per biome] [seed]` prints ground, animals, water, trees, ore and slopes. Needs Python with numpy and scipy.
 - **Build it:** `./gradlew build`, jar in `build/libs`
 
 `#banded_basins:is_frozen` and `#banded_basins:is_red` mark the two climates. The biome tags `#banded_basins:is_basin`, `#banded_basins:is_fen` and `#banded_basins:is_waste` mark where the separate [village mod](https://github.com/kragnoth/Windcatcher-Villages) may build.

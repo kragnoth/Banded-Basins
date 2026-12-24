@@ -7,7 +7,7 @@
     "sky_color": 9092597,
     "water_color": 4100034,
     "water_fog_color": 666173,
-    "grass_color": 13222026,
+    "grass_color": 15259808,
     "foliage_color": 7307061,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
@@ -57,8 +57,10 @@
     [],
     [],
     [
+      "banded_basins:pale_grass",
       "banded_basins:dead_bush",
-      "banded_basins:waterside_cane"
+      "banded_basins:waterside_cane",
+      "banded_basins:cactus"
     ],
     []
   ],

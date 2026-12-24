@@ -1,6 +1,7 @@
 {
   "has_precipitation": true,
   "temperature": 0.0,
+  "temperature_modifier": "frozen",
   "downfall": 0.8,
   "effects": {
     "fog_color": 13228262,

@@ -7,7 +7,7 @@
     "sky_color": 7976178,
     "water_color": 4100034,
     "water_fog_color": 666173,
-    "grass_color": 13155438,
+    "grass_color": 14531456,
     "foliage_color": 7307061,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
@@ -119,8 +119,32 @@
     ],
     "creature": [
       {
-        "type": "minecraft:armadillo",
+        "type": "minecraft:sheep",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:cow",
         "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:chicken",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:pig",
+        "weight": 5,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:armadillo",
+        "weight": 6,
         "minCount": 2,
         "maxCount": 3
       },

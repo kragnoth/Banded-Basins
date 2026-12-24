@@ -59,7 +59,8 @@
       "banded_basins:steppe_shrubs",
       "banded_basins:steppe_grass",
       "banded_basins:dead_bush",
-      "banded_basins:waterside_cane"
+      "banded_basins:waterside_cane",
+      "banded_basins:cactus"
     ],
     []
   ],
@@ -125,6 +126,12 @@
       {
         "type": "minecraft:sheep",
         "weight": 6,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:cow",
+        "weight": 4,
         "minCount": 2,
         "maxCount": 4
       },

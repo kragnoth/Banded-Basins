@@ -36,10 +36,12 @@
                 "blocks": [
                   "minecraft:packed_mud",
                   "minecraft:coarse_dirt",
+                  "minecraft:rooted_dirt",
                   "minecraft:grass_block",
                   "minecraft:red_sand",
                   "minecraft:sand",
                   "minecraft:terracotta",
+                  "minecraft:orange_terracotta",
                   "minecraft:red_terracotta",
                   "minecraft:brown_terracotta",
                   "minecraft:yellow_terracotta",

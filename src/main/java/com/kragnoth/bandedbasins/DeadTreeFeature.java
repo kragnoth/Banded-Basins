@@ -71,7 +71,8 @@ public class DeadTreeFeature extends Feature<DeadTreeFeature.Config> {
         List<BlockPos> trunk = new ArrayList<>();
         BlockPos p = base;
         for (int y = 0; y < height; y++) {
-            if (!put(level, config.log, Direction.Axis.Y, p, trunk)) break;
+            // Where a trunk steps aside its top lies open, so it needs bark there too.
+            if (!put(level, y == bendAt ? config.wood : config.log, Direction.Axis.Y, p, trunk)) break;
             if (y == bendAt) {
                 BlockPos side = p.relative(Direction.Plane.HORIZONTAL.getRandomDirection(random));
                 if (put(level, config.wood, Direction.Axis.Y, side, trunk)) p = side;
@@ -88,9 +89,10 @@ public class DeadTreeFeature extends Feature<DeadTreeFeature.Config> {
             int out = 1 + random.nextInt(config.reach);
             for (int k = 0; k < out; k++) {
                 limb = limb.relative(d);
-                if (!put(level, config.log, d.getAxis(), limb, wood)) break;
                 // Limbs turn upward toward their ends.
-                if (k == out - 1 && random.nextFloat() < 0.6F) put(level, config.wood, Direction.Axis.Y, limb.above(), wood);
+                boolean turn = k == out - 1 && random.nextFloat() < 0.6F;
+                if (!put(level, turn ? config.wood : config.log, d.getAxis(), limb, wood)) break;
+                if (turn) put(level, config.wood, Direction.Axis.Y, limb.above(), wood);
             }
         }
     }

@@ -39,6 +39,7 @@
           0
         ],
         "blocks": [
+          "minecraft:coarse_dirt",
           "minecraft:terracotta",
           "minecraft:brown_terracotta",
           "minecraft:yellow_terracotta",
